@@ -32,7 +32,7 @@
     "@types/jest": "^30",
     "@types/jsonwebtoken": "^9",
     "@types/supertest": "^6",
-    "eslint": "^9",
+    "eslint": "^10",
     "express": "^5",
     "jest": "^30",
     "nodemon": "^3",
