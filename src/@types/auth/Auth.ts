@@ -3,6 +3,8 @@
  * Provides type safety for authentication-related operations
  */
 
+import { OAuthProvider } from '../oauth/OAuth';
+
 export interface User {
   id: string;
   email: string;
@@ -11,6 +13,9 @@ export interface User {
   createdAt: Date;
   updatedAt: Date;
   roles: string[];
+  oauthProvider?: OAuthProvider | null;
+  oauthProviderId?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface JWTPayload {

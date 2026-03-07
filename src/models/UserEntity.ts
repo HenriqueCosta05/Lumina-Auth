@@ -1,5 +1,6 @@
 import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 import { User } from '../@types/auth/Auth';
+import { OAuthProvider } from '../@types/oauth/OAuth';
 
 @Entity('users')
 export class UserEntity implements User {
@@ -14,6 +15,12 @@ export class UserEntity implements User {
 
   @Column()
   username!: string;
+
+  @Column({ nullable: true, type: 'varchar' })
+  avatarUrl!: string | null;
+
+  @Column({ nullable: true, type: 'varchar' })
+  oauthProvider!: OAuthProvider | null;
 
   @CreateDateColumn()
   createdAt!: Date;

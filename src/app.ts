@@ -5,6 +5,7 @@ import { errorHandler } from './middlewares';
 import { generalLimiter } from './middlewares/RateLimiter';
 import { i18n } from './i18n/i18n';
 import passport from 'passport';
+import './config/passport';
 import config from './config/config';
 import { swaggerOptions, swaggerSpec, swaggerUi } from './config/swagger';
 
