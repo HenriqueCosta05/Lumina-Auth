@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 
 interface TokenPayload {
   userId: string;
@@ -18,12 +18,12 @@ export function generateAccessToken(userId: string, email: string): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) throw new Error('JWT_SECRET is not set');
 
-  const expiresIn = process.env.JWT_ACCESS_TOKEN_EXPIRES_IN || '15m';
+  const expiresIn = (process.env.JWT_ACCESS_TOKEN_EXPIRES_IN || '15m') as SignOptions['expiresIn'];
 
   return jwt.sign(
     { userId, email } as TokenPayload,
     secret,
-    { expiresIn: expiresIn as any }, // eslint-disable-line @typescript-eslint/no-explicit-any
+    { expiresIn },
   );
 }
 
@@ -31,12 +31,12 @@ export function generateRefreshToken(userId: string, tokenId: string): string {
   const secret = process.env.JWT_REFRESH_SECRET;
   if (!secret) throw new Error('JWT_REFRESH_SECRET is not set');
 
-  const expiresIn = process.env.JWT_REFRESH_TOKEN_EXPIRES_IN || '7d';
+  const expiresIn = (process.env.JWT_REFRESH_TOKEN_EXPIRES_IN || '7d') as SignOptions['expiresIn'];
 
   return jwt.sign(
     { userId, tokenId } as RefreshTokenPayload,
     secret,
-    { expiresIn: expiresIn as any }, // eslint-disable-line @typescript-eslint/no-explicit-any
+    { expiresIn },
   );
 }
 
