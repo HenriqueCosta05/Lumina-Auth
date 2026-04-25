@@ -6,6 +6,10 @@ declare global {
       userId?: string;
       email?: string;
       token?: string;
+      apiKeyId?: string;
+      apiKeyUserId?: string;
+      apiKeyName?: string;
+      apiKeyPrefix?: string;
     }
   }
 }

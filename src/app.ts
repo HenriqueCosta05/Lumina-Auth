@@ -4,6 +4,8 @@ import { PrismaClient } from './generated/prisma/client';
 import { createApp } from './app-factory';
 import { AuthService } from './use-cases/auth/auth.service';
 import { AuthRepository } from './infrastructure/utils/repositories/auth.repository';
+import { ApiKeyService } from './use-cases/api-key/api-key.service';
+import { ApiKeyRepository } from './infrastructure/utils/repositories/api-key.repository';
 import { initializeI18n } from './infrastructure/internationalization/i18n';
 
 // Initialize i18n
@@ -24,7 +26,9 @@ const prisma = new PrismaClient({
 
 const authRepository = new AuthRepository(prisma);
 const authService = new AuthService(authRepository);
-const app = createApp(authService);
+const apiKeyRepository = new ApiKeyRepository(prisma);
+const apiKeyService = new ApiKeyService(apiKeyRepository);
+const app = createApp(authService, apiKeyService);
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {

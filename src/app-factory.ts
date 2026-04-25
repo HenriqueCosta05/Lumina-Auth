@@ -3,11 +3,14 @@ import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import { createAuthRoutes } from './interfaces/routes/auth.routes';
+import { createApiKeyRoutes } from './interfaces/routes/api-key.routes';
+import { createIntegrationRoutes } from './interfaces/routes/integration.routes';
 import { errorHandler } from './infrastructure/middlewares/error-handler';
 import { asyncHandler } from './infrastructure/middlewares/async-handler';
 import type { IAuthService } from './use-cases/auth/auth.service';
+import type { IApiKeyService } from './use-cases/api-key/api-key.service';
 
-export function createApp(authService: IAuthService): express.Express {
+export function createApp(authService: IAuthService, apiKeyService?: IApiKeyService): express.Express {
   const app = express();
 
   app.set('trust proxy', 1);
@@ -47,6 +50,11 @@ export function createApp(authService: IAuthService): express.Express {
 
   const authRoutes = createAuthRoutes(authService);
   app.use('/auth', authLimiter, authRoutes);
+
+  if (apiKeyService) {
+    app.use('/auth/api-keys', authLimiter, createApiKeyRoutes(apiKeyService));
+    app.use('/integrations', createIntegrationRoutes(apiKeyService));
+  }
 
   app.use((_req, res) => {
     res.status(404).json({
