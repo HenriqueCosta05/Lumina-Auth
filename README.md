@@ -2,11 +2,97 @@
 
 ## Overview
 
-The `Lumina Auth System` is a centralized, secure, and highly configurable identity management service. Built entirely on Node.js, it acts as an **abstraction layer between downstream Client Applications and various Identity Providers (IdPs)**, standardizing both user-level and machine-to-machine (application-level) authentication flows.
+The `Lumina Auth System` is a centralized, secure, and highly configurable identity management service. Built entirely on Node.js 24, TypeScript, and Express.js, it acts as an **abstraction layer between downstream Client Applications and various Identity Providers (IdPs)**, standardizing both user-level and machine-to-machine (application-level) authentication flows.
 
 By utilizing a stateless, JWT-based architecture and strict security constraints within a Node.js runtime, this system ensures scalable identity verification while abstracting compliance and cryptographic complexities away from individual product teams.
 
+## Quick Start
+
+### 1. Install & Setup
+```bash
+# Install dependencies
+npm install
+
+# Create environment file
+cp .env.example .env
+
+# Setup database
+npm run prisma:migrate
+npm run prisma:generate
+
+# Start development server
+npm run dev
+```
+
+### 2. Test the API
+```bash
+# Register a new user
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "SecurePass123!",
+    "firstName": "John"
+  }'
+
+# Login
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "SecurePass123!"
+  }'
+```
+
+For complete API documentation, see [API.md](./API.md)
+
 ## Core Features
+
+### ✅ Currently Implemented
+
+1. **Email/Password Authentication**
+   - User registration with password complexity validation
+   - Secure login with bcrypt password hashing
+   - Account lockout after 5 failed attempts (15 minutes)
+
+2. **Token Management**
+   - JWT access tokens (15 minute expiry)
+   - Refresh tokens with rotation (7 day expiry)
+   - Token revocation on logout
+
+3. **Security Controls**
+   - Helmet.js for HTTP security headers
+   - CORS protection with configurable origins
+   - Rate limiting (100 req/15min general, 5 req/15min auth)
+   - Password complexity validation (8+ chars, upper, lower, number, special)
+   - Brute-force protection with timed account locks
+
+4. **Database & Persistence**
+   - PostgreSQL with Prisma ORM
+   - User profiles with login tracking
+   - Refresh token storage with revocation tracking
+   - Account lock audit logs
+
+5. **Developer Experience**
+   - TypeScript with strict mode
+   - Zod schema validation
+   - i18n support for user-facing messages
+   - Comprehensive error handling
+   - Jest + Supertest for testing
+   - Clean architecture following SOLID principles
+
+### 🚀 Planned Features
+
+- Social OAuth 2.0 / OIDC (Google, GitHub, Meta)
+- Machine-to-Machine (M2M) authentication
+- API Keys for third-party integrations
+- Multi-factor authentication (MFA)
+- Session management & device tracking
+- Admin dashboard for user management
+- GDPR compliance features (data export, deletion)
+- Tenant-specific configuration policies
+
+## Core Features (Vision)
 
 1. Identity & Access Management
 
@@ -22,17 +108,17 @@ By utilizing a stateless, JWT-based architecture and strict security constraints
 
 * Account Linking: Prevents account takeover by requiring primary authentication verification when a social login attempts to use an email already registered in the system.
 
-* Brute-Force Mitigation: Implements temporary 15-minute account lockouts following 5 consecutive failed authentication attempts.
+* Brute-Force Mitigation: Implements temporary 15-minute account lockouts following 5 consecutive failed authentication attempts. ✅
 
-* Password Policies: Enforces strict password complexity (min. 8 characters, uppercase, lowercase, number, special character).
+* Password Policies: Enforces strict password complexity (min. 8 characters, uppercase, lowercase, number, special character). ✅
 
-* Rate Limiting: Enforces strict IP-based and Client-based rate limiting across all public-facing authentication endpoints.
+* Rate Limiting: Enforces strict IP-based and Client-based rate limiting across all public-facing authentication endpoints. ✅
 
 3. Session & Token Management
 
-* Stateless API: Operates statelessly using JSON Web Tokens (JWT) adhering to `RFC 7519`.
+* Stateless API: Operates statelessly using JSON Web Tokens (JWT) adhering to `RFC 7519`. ✅
 
-* Refresh Token Rotation: Employs short-lived Access Tokens (15 minutes) and long-lived Refresh Tokens (7 days) that are securely rotated upon use.
+* Refresh Token Rotation: Employs short-lived Access Tokens (15 minutes) and long-lived Refresh Tokens (7 days) that are securely rotated upon use. ✅
 
 * Distributed Blocklisting: Integrates with centralized caching (e.g., Redis) to immediately invalidate tokens upon explicit logout or account deletion.
 
