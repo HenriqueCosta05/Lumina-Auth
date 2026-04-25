@@ -5,4 +5,5 @@ logs/
 *.log
 *.tsbuildinfo
 .env
-.env.*
+.env.*.local
+!.env.example
