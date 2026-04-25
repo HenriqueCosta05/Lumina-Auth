@@ -12,7 +12,8 @@
 
 import * as process from 'node:process'
 import * as path from 'node:path'
-globalThis['__dirname'] = typeof __dirname === 'string' ? __dirname : path.resolve(process.cwd())
+import { fileURLToPath } from 'node:url'
+globalThis['__dirname'] = path.dirname(fileURLToPath(import.meta.url))
 
 import * as runtime from "@prisma/client/runtime/client"
 import * as $Enums from "./enums"
@@ -55,3 +56,8 @@ export type RefreshToken = Prisma.RefreshTokenModel
  * 
  */
 export type AccountLockLog = Prisma.AccountLockLogModel
+/**
+ * Model ApiKey
+ * 
+ */
+export type ApiKey = Prisma.ApiKeyModel

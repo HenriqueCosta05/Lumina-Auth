@@ -20,6 +20,12 @@
     "logout": {
       "success": "Logged out successfully"
     },
+    "apiKeys": {
+      "invalidKey": "Invalid API key",
+      "missingKey": "API key is required",
+      "forbidden": "You do not have permission to modify this API key",
+      "alreadyRevoked": "API key is already revoked"
+    },
     "errors": {
       "validationError": "Validation error",
       "unauthorized": "Unauthorized access",

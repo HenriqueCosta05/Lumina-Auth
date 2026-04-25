@@ -11,4 +11,5 @@
 export type * from './models/User'
 export type * from './models/RefreshToken'
 export type * from './models/AccountLockLog'
+export type * from './models/ApiKey'
 export type * from './commonInputTypes'
