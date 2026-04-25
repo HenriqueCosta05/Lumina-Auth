@@ -1,21 +1,22 @@
-import { describe, it, expect, beforeEach, vi } from '@jest/globals';
+import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 import type { IAuthRepository } from '../../src/interfaces/repositories/auth.repository.interface';
 import { AuthService } from '../../src/use-cases/auth/auth.service';
 import { ConflictError, UnauthorizedError } from '../../src/infrastructure/utils/errors';
+import { hashSync } from 'bcryptjs';
 
 // Mock implementation of IAuthRepository
 const createMockRepository = (): IAuthRepository => ({
-  findUserByEmail: vi.fn(),
-  findUserById: vi.fn(),
-  createUser: vi.fn(),
-  updateFailedAttempts: vi.fn(),
-  lockAccount: vi.fn(),
-  unlockAccount: vi.fn(),
-  saveRefreshToken: vi.fn(),
-  findRefreshToken: vi.fn(),
-  revokeRefreshToken: vi.fn(),
-  updateLastLogin: vi.fn(),
-});
+  findUserByEmail: jest.fn(),
+  findUserById: jest.fn(),
+  createUser: jest.fn(),
+  updateFailedAttempts: jest.fn(),
+  lockAccount: jest.fn(),
+  unlockAccount: jest.fn(),
+  saveRefreshToken: jest.fn(),
+  findRefreshToken: jest.fn(),
+  revokeRefreshToken: jest.fn(),
+  updateLastLogin: jest.fn(),
+} as IAuthRepository);
 
 describe('AuthService', () => {
   let authService: AuthService;
@@ -24,7 +25,7 @@ describe('AuthService', () => {
   beforeEach(() => {
     mockRepository = createMockRepository();
     authService = new AuthService(mockRepository);
-    vi.clearAllMocks();
+    jest.clearAllMocks();
   });
 
   describe('register', () => {
@@ -43,10 +44,10 @@ describe('AuthService', () => {
         updatedAt: new Date(),
       };
 
-      vi.mocked(mockRepository.findUserByEmail).mockResolvedValue(null);
-      vi.mocked(mockRepository.createUser).mockResolvedValue(mockUser);
-      vi.mocked(mockRepository.saveRefreshToken).mockResolvedValue('token-id');
-      vi.mocked(mockRepository.updateLastLogin).mockResolvedValue(undefined);
+      jest.mocked(mockRepository.findUserByEmail).mockResolvedValue(null);
+      jest.mocked(mockRepository.createUser).mockResolvedValue(mockUser);
+      jest.mocked(mockRepository.saveRefreshToken).mockResolvedValue('token-id');
+      jest.mocked(mockRepository.updateLastLogin).mockResolvedValue(undefined);
 
       const result = await authService.register({
         email: 'test@example.com',
@@ -77,7 +78,7 @@ describe('AuthService', () => {
         updatedAt: new Date(),
       };
 
-      vi.mocked(mockRepository.findUserByEmail).mockResolvedValue(existingUser);
+      jest.mocked(mockRepository.findUserByEmail).mockResolvedValue(existingUser);
 
       await expect(
         authService.register({
@@ -93,7 +94,7 @@ describe('AuthService', () => {
       const mockUser = {
         id: 'user-123',
         email: 'test@example.com',
-        passwordHash: '$2a$10$abcdefghijklmnopqrstuvwxyz', // Would be actual bcrypt hash
+        passwordHash: hashSync('SecurePass123!', 1),
         firstName: 'John',
         lastName: null,
         isActive: true,
@@ -104,10 +105,10 @@ describe('AuthService', () => {
         updatedAt: new Date(),
       };
 
-      vi.mocked(mockRepository.findUserByEmail).mockResolvedValue(mockUser);
-      vi.mocked(mockRepository.saveRefreshToken).mockResolvedValue('token-id');
-      vi.mocked(mockRepository.updateFailedAttempts).mockResolvedValue(undefined);
-      vi.mocked(mockRepository.updateLastLogin).mockResolvedValue(undefined);
+      jest.mocked(mockRepository.findUserByEmail).mockResolvedValue(mockUser);
+      jest.mocked(mockRepository.saveRefreshToken).mockResolvedValue('token-id');
+      jest.mocked(mockRepository.updateFailedAttempts).mockResolvedValue(undefined);
+      jest.mocked(mockRepository.updateLastLogin).mockResolvedValue(undefined);
 
       // Mock bcrypt comparison to return true
       const result = await authService.login({
@@ -121,7 +122,7 @@ describe('AuthService', () => {
     });
 
     it('should throw UnauthorizedError if user not found', async () => {
-      vi.mocked(mockRepository.findUserByEmail).mockResolvedValue(null);
+      jest.mocked(mockRepository.findUserByEmail).mockResolvedValue(null);
 
       await expect(
         authService.login({
@@ -134,7 +135,7 @@ describe('AuthService', () => {
 
   describe('logout', () => {
     it('should revoke refresh token successfully', async () => {
-      vi.mocked(mockRepository.revokeRefreshToken).mockResolvedValue(undefined);
+      jest.mocked(mockRepository.revokeRefreshToken).mockResolvedValue(undefined);
 
       // This will fail due to invalid token, but we're testing the revoke call
       try {
@@ -161,7 +162,7 @@ describe('AuthService', () => {
         updatedAt: new Date(),
       };
 
-      vi.mocked(mockRepository.findUserById).mockResolvedValue(mockUser);
+      jest.mocked(mockRepository.findUserById).mockResolvedValue(mockUser);
 
       const result = await authService.getUserProfile('user-123');
 
@@ -172,7 +173,7 @@ describe('AuthService', () => {
     });
 
     it('should throw UnauthorizedError if user not found', async () => {
-      vi.mocked(mockRepository.findUserById).mockResolvedValue(null);
+      jest.mocked(mockRepository.findUserById).mockResolvedValue(null);
 
       await expect(authService.getUserProfile('nonexistent-user')).rejects.toThrow(
         UnauthorizedError,
