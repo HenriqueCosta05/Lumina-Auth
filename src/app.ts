@@ -1,58 +1,110 @@
+import 'dotenv/config';
 import express from 'express';
+import helmet from 'helmet';
 import cors from 'cors';
-import { AuthRoutes } from './routes/AuthRoutes';
-import { errorHandler } from './middlewares';
-import { generalLimiter } from './middlewares/RateLimiter';
-import { i18n } from './i18n/i18n';
-import passport from 'passport';
-import './config/passport';
-import config from './config/config';
-import { swaggerOptions, swaggerSpec, swaggerUi } from './config/swagger';
+import rateLimit from 'express-rate-limit';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from './generated/prisma';
+import { createAuthRoutes } from './interfaces/routes/auth.routes';
+import { AuthService } from './use-cases/auth/auth.service';
+import { AuthRepository } from './infrastructure/utils/repositories/auth.repository';
+import { errorHandler } from './infrastructure/middlewares/error-handler';
+import { asyncHandler } from './infrastructure/middlewares/async-handler';
+import { initializeI18n } from './infrastructure/internationalization/i18n';
 
-const app = express();
-app.use(
-  cors({
-    origin: process.env.CORS_ORIGIN || config.appBaseUrl,
-    credentials: true,
-    optionsSuccessStatus: 200,
-  })
-);
-
-// Middleware: JSON parsing and rate limiting
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(passport.initialize());
-// Apply general rate limiter to all routes
-app.use(generalLimiter);
-
-// Health check endpoint (no auth required)
-app.get('/health', (req, res) => {
-  res.status(200).json({
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-  });
+// Initialize i18n
+initializeI18n().catch(err => {
+  console.error('Failed to initialize i18n:', err);
+  process.exit(1);
 });
 
-// ── Swagger UI ────────────────────────────────────────
-// Interactive docs: {appBaseUrl}/api/docs
-// Raw spec (JSON):  {appBaseUrl}/api/docs/spec.json
-if (process.env.NODE_ENV !== 'production') {
-  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerOptions));
-  app.get('/api/docs/spec.json', (req, res) => {
-    res.json(swaggerSpec);
-  });
+// Initialize Prisma with adapter
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error('DATABASE_URL environment variable is not set');
 }
 
-app.use('/api/auth', AuthRoutes);
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString }),
+});
 
-app.use((req, res) => {
+// Create Express app
+const app = express();
+
+// Trust proxy
+app.set('trust proxy', 1);
+
+// Security middleware
+app.use(helmet());
+
+// CORS configuration
+const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:3000';
+app.use(
+  cors({
+    origin: corsOrigin.split(',').map(o => o.trim()),
+    credentials: true,
+  }),
+);
+
+// Rate limiting
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: 'Too many requests from this IP, please try again later.',
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // Stricter limit for auth endpoints
+  message: 'Too many authentication attempts, please try again later.',
+});
+
+app.use(generalLimiter);
+
+// Body parsing middleware
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
+// Disable x-powered-by header
+app.disable('x-powered-by');
+
+// Health check endpoint
+app.get('/health', asyncHandler(async (_req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+}));
+
+// Initialize services and repositories
+const authRepository = new AuthRepository(prisma);
+const authService = new AuthService(authRepository);
+
+// Mount routes
+const authRoutes = createAuthRoutes(authService);
+app.use('/auth', authLimiter, authRoutes);
+
+// 404 handler
+app.use((_req, res) => {
   res.status(404).json({
-    success: false,
-    message: i18n.__('errors.route_not_found'),
+    error: {
+      code: 'NOT_FOUND',
+      message: 'Route not found',
+    },
   });
 });
 
-// Global error handler (should be after all routes)
+// Global error handler (must be last)
 app.use(errorHandler);
 
-export default app;
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+  console.log('SIGTERM received, shutting down gracefully...');
+  await prisma.$disconnect();
+  process.exit(0);
+});
+
+process.on('SIGINT', async () => {
+  console.log('SIGINT received, shutting down gracefully...');
+  await prisma.$disconnect();
+  process.exit(0);
+});
+
+export { app, prisma };

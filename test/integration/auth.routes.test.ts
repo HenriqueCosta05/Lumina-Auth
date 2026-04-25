@@ -1,0 +1,166 @@
+import request from 'supertest';
+import { app, prisma } from '../../src/app';
+
+describe('Auth Routes Integration Tests', () => {
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  describe('POST /auth/register', () => {
+    it('should register a new user successfully', async () => {
+      const response = await request(app).post('/auth/register').send({
+        email: `test-${Date.now()}@example.com`,
+        password: 'SecurePass123!',
+        firstName: 'John',
+        lastName: 'Doe',
+      });
+
+      expect(response.status).toBe(201);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('accessToken');
+      expect(response.body.data).toHaveProperty('refreshToken');
+      expect(response.body.data.user).toHaveProperty('id');
+      expect(response.body.data.user).toHaveProperty('email');
+    });
+
+    it('should return 400 for invalid email', async () => {
+      const response = await request(app).post('/auth/register').send({
+        email: 'invalid-email',
+        password: 'SecurePass123!',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('should return 400 for weak password', async () => {
+      const response = await request(app).post('/auth/register').send({
+        email: `test-${Date.now()}@example.com`,
+        password: 'weak',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('should return 409 if email already registered', async () => {
+      const email = `test-${Date.now()}@example.com`;
+
+      // First registration
+      await request(app).post('/auth/register').send({
+        email,
+        password: 'SecurePass123!',
+      });
+
+      // Second registration with same email
+      const response = await request(app).post('/auth/register').send({
+        email,
+        password: 'SecurePass123!',
+      });
+
+      expect(response.status).toBe(409);
+      expect(response.body.error.code).toBe('CONFLICT');
+    });
+  });
+
+  describe('POST /auth/login', () => {
+    let testEmail: string;
+    let testPassword: string;
+
+    beforeAll(async () => {
+      testEmail = `test-login-${Date.now()}@example.com`;
+      testPassword = 'SecurePass123!';
+
+      await request(app).post('/auth/register').send({
+        email: testEmail,
+        password: testPassword,
+      });
+    });
+
+    it('should login user successfully', async () => {
+      const response = await request(app).post('/auth/login').send({
+        email: testEmail,
+        password: testPassword,
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('accessToken');
+      expect(response.body.data).toHaveProperty('refreshToken');
+    });
+
+    it('should return 401 for invalid credentials', async () => {
+      const response = await request(app).post('/auth/login').send({
+        email: testEmail,
+        password: 'WrongPassword123!',
+      });
+
+      expect(response.status).toBe(401);
+      expect(response.body.error.code).toBe('UNAUTHORIZED');
+    });
+
+    it('should return 400 for invalid email format', async () => {
+      const response = await request(app).post('/auth/login').send({
+        email: 'invalid-email',
+        password: 'SecurePass123!',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  describe('GET /auth/me', () => {
+    let accessToken: string;
+
+    beforeAll(async () => {
+      const email = `test-profile-${Date.now()}@example.com`;
+
+      const response = await request(app).post('/auth/register').send({
+        email,
+        password: 'SecurePass123!',
+        firstName: 'Test',
+        lastName: 'User',
+      });
+
+      accessToken = response.body.data.accessToken;
+    });
+
+    it('should return user profile with valid token', async () => {
+      const response = await request(app)
+        .get('/auth/me')
+        .set('Authorization', `Bearer ${accessToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('id');
+      expect(response.body.data).toHaveProperty('email');
+    });
+
+    it('should return 401 without token', async () => {
+      const response = await request(app).get('/auth/me');
+
+      expect(response.status).toBe(401);
+      expect(response.body.error.code).toBe('UNAUTHORIZED');
+    });
+
+    it('should return 401 with invalid token', async () => {
+      const response = await request(app)
+        .get('/auth/me')
+        .set('Authorization', 'Bearer invalid-token');
+
+      expect(response.status).toBe(401);
+      expect(response.body.error.code).toBe('UNAUTHORIZED');
+    });
+  });
+
+  describe('GET /health', () => {
+    it('should return health status', async () => {
+      const response = await request(app).get('/health');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveProperty('status', 'ok');
+      expect(response.body).toHaveProperty('timestamp');
+    });
+  });
+});

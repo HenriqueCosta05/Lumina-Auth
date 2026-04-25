@@ -1,0 +1,29 @@
+{
+  "auth": {
+    "register": {
+      "success": "User registered successfully",
+      "emailAlreadyExists": "Email is already registered",
+      "weakPassword": "Password must be at least 8 characters with uppercase, lowercase, number, and special character",
+      "invalidEmail": "Invalid email format"
+    },
+    "login": {
+      "success": "Login successful",
+      "invalidCredentials": "Invalid email or password",
+      "accountLocked": "Account is temporarily locked due to multiple failed login attempts",
+      "accountNotFound": "User not found"
+    },
+    "token": {
+      "refreshSuccess": "Token refreshed successfully",
+      "invalidToken": "Invalid or expired token",
+      "tokenRevoked": "Token has been revoked"
+    },
+    "logout": {
+      "success": "Logged out successfully"
+    },
+    "errors": {
+      "validationError": "Validation error",
+      "unauthorized": "Unauthorized access",
+      "internalServerError": "Internal server error. Please try again later"
+    }
+  }
+}
