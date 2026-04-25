@@ -1,11 +1,11 @@
 import type { Request, Response } from 'express';
-import type { AuthService } from '../../use-cases/auth/auth.service';
+import type { IAuthService } from '../../use-cases/auth/auth.service';
 import { RegisterUserBodySchema, LoginUserBodySchema, RefreshTokenBodySchema, LogoutBodySchema } from '../../interfaces/dtos/auth.dto';
 import { ValidationError, UnauthorizedError } from '../../infrastructure/utils/errors';
 import { t } from '../../infrastructure/internationalization/i18n';
 
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: IAuthService) {}
 
   /**
    * POST /auth/register

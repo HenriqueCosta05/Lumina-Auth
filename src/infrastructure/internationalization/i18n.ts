@@ -1,20 +1,16 @@
 import i18next from 'i18next';
-import HttpBackend from 'i18next-http-backend';
+import FsBackend from 'i18next-fs-backend';
 import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export function initializeI18n() {
   return i18next
-    .use(HttpBackend)
+    .use(FsBackend)
     .init({
       fallbackLng: process.env.I18N_DEFAULT_LANGUAGE || 'en-US',
       ns: ['auth'],
       defaultNS: 'auth',
       backend: {
-        loadPath: path.join(__dirname, '../../..', 'locales', '{{lng}}.json'),
+        loadPath: path.join(process.cwd(), 'locales', '{{lng}}.json'),
       },
       interpolation: {
         escapeValue: false,

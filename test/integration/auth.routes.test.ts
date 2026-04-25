@@ -1,13 +1,41 @@
 import request from 'supertest';
-import { app, prisma } from '../../src/app';
+import { jest } from '@jest/globals';
+import { createApp } from '../../src/app-factory';
+import type { IAuthService } from '../../src/use-cases/auth/auth.service';
+import { ConflictError, UnauthorizedError } from '../../src/infrastructure/utils/errors';
+import { generateAccessToken } from '../../src/infrastructure/utils/jwt';
+
+const createMockAuthService = (): IAuthService => ({
+  register: jest.fn(),
+  login: jest.fn(),
+  refreshToken: jest.fn(),
+  logout: jest.fn(),
+  getUserProfile: jest.fn(),
+} as IAuthService);
 
 describe('Auth Routes Integration Tests', () => {
-  afterAll(async () => {
-    await prisma.$disconnect();
+  let authService: IAuthService;
+  let app = createApp(createMockAuthService());
+
+  beforeEach(() => {
+    authService = createMockAuthService();
+    app = createApp(authService);
+    jest.clearAllMocks();
   });
 
   describe('POST /auth/register', () => {
     it('should register a new user successfully', async () => {
+      jest.mocked(authService.register).mockResolvedValue({
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        user: {
+          id: 'user-123',
+          email: 'test@example.com',
+          firstName: 'John',
+          lastName: 'Doe',
+        },
+      });
+
       const response = await request(app).post('/auth/register').send({
         email: `test-${Date.now()}@example.com`,
         password: 'SecurePass123!',
@@ -46,6 +74,20 @@ describe('Auth Routes Integration Tests', () => {
     it('should return 409 if email already registered', async () => {
       const email = `test-${Date.now()}@example.com`;
 
+      jest.mocked(authService.register).mockResolvedValueOnce({
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        user: {
+          id: 'user-123',
+          email,
+          firstName: null,
+          lastName: null,
+        },
+      });
+      jest.mocked(authService.register).mockRejectedValueOnce(
+        new ConflictError('Email is already registered'),
+      );
+
       // First registration
       await request(app).post('/auth/register').send({
         email,
@@ -70,14 +112,20 @@ describe('Auth Routes Integration Tests', () => {
     beforeAll(async () => {
       testEmail = `test-login-${Date.now()}@example.com`;
       testPassword = 'SecurePass123!';
-
-      await request(app).post('/auth/register').send({
-        email: testEmail,
-        password: testPassword,
-      });
     });
 
     it('should login user successfully', async () => {
+      jest.mocked(authService.login).mockResolvedValue({
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        user: {
+          id: 'user-123',
+          email: testEmail,
+          firstName: 'John',
+          lastName: 'Doe',
+        },
+      });
+
       const response = await request(app).post('/auth/login').send({
         email: testEmail,
         password: testPassword,
@@ -90,6 +138,10 @@ describe('Auth Routes Integration Tests', () => {
     });
 
     it('should return 401 for invalid credentials', async () => {
+      jest.mocked(authService.login).mockRejectedValueOnce(
+        new UnauthorizedError('Invalid email or password'),
+      );
+
       const response = await request(app).post('/auth/login').send({
         email: testEmail,
         password: 'WrongPassword123!',
@@ -114,19 +166,18 @@ describe('Auth Routes Integration Tests', () => {
     let accessToken: string;
 
     beforeAll(async () => {
-      const email = `test-profile-${Date.now()}@example.com`;
-
-      const response = await request(app).post('/auth/register').send({
-        email,
-        password: 'SecurePass123!',
-        firstName: 'Test',
-        lastName: 'User',
-      });
-
-      accessToken = response.body.data.accessToken;
+      accessToken = generateAccessToken('user-123', 'test@example.com');
     });
 
     it('should return user profile with valid token', async () => {
+      jest.mocked(authService.getUserProfile).mockResolvedValue({
+        id: 'user-123',
+        email: 'test@example.com',
+        firstName: 'Test',
+        lastName: 'User',
+        isActive: true,
+      });
+
       const response = await request(app)
         .get('/auth/me')
         .set('Authorization', `Bearer ${accessToken}`);

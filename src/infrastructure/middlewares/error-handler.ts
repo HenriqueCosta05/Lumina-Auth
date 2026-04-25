@@ -13,7 +13,6 @@ export interface ErrorResponse {
 
 export const errorHandler = (_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   const err = _err;
-  console.error('Error:', err);
 
   // Handle Zod validation errors
   if (err && typeof err === 'object' && 'issues' in err) {

@@ -8,10 +8,18 @@ import {
 } from '../../infrastructure/utils/errors';
 import type { RegisterUserBodyDto, LoginUserBodyDto, AuthResponseDto, UserDto } from '../../interfaces/dtos/auth.dto';
 
+export interface IAuthService {
+  register(registerDto: RegisterUserBodyDto): Promise<AuthResponseDto>;
+  login(loginDto: LoginUserBodyDto): Promise<AuthResponseDto>;
+  refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken: string }>;
+  logout(refreshToken: string): Promise<void>;
+  getUserProfile(userId: string): Promise<UserDto>;
+}
+
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
-export class AuthService {
+export class AuthService implements IAuthService {
   constructor(private readonly authRepository: IAuthRepository) {}
 
   /**

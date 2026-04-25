@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import type { AuthService } from '../../use-cases/auth/auth.service';
+import type { IAuthService } from '../../use-cases/auth/auth.service';
 import { AuthController } from '../controllers/auth.controller';
 import { asyncHandler } from '../../infrastructure/middlewares/async-handler';
 import { authenticateToken } from '../../infrastructure/middlewares/auth.middleware';
 
-export function createAuthRoutes(authService: AuthService): Router {
+export function createAuthRoutes(authService: IAuthService): Router {
   const router = Router();
   const controller = new AuthController(authService);
 
