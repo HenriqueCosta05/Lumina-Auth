@@ -1,6 +1,7 @@
-import type { PrismaClient } from '../../../generated/prisma';
+import type { PrismaClient } from '../../../generated/prisma/client';
 import type { IAuthRepository } from '../../../interfaces/repositories/auth.repository.interface';
-import type { User } from '../../../generated/prisma';
+import type { User } from '../../../generated/prisma/client';
+import { randomUUID } from 'node:crypto';
 
 export class AuthRepository implements IAuthRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -80,10 +81,12 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async saveRefreshToken(userId: string, token: string, expiresAt: Date): Promise<string> {
+    const tokenValue = token.trim().length > 0 ? token : randomUUID();
+
     const refreshToken = await this.prisma.refreshToken.create({
       data: {
         userId,
-        token,
+        token: tokenValue,
         expiresAt,
       },
     });
