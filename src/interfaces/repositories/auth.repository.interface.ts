@@ -1,4 +1,4 @@
-import type { User } from '../../generated/prisma';
+import type { User } from '../../generated/prisma/client';
 
 export interface IAuthRepository {
   findUserByEmail(email: string): Promise<User | null>;

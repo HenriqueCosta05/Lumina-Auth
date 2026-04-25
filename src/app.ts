@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from './generated/prisma';
+import { PrismaClient } from './generated/prisma/client';
 import { createAuthRoutes } from './interfaces/routes/auth.routes';
 import { AuthService } from './use-cases/auth/auth.service';
 import { AuthRepository } from './infrastructure/utils/repositories/auth.repository';

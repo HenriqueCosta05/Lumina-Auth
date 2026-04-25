@@ -4,7 +4,7 @@
   "description": "The `Lumina Auth System` is a centralized, secure, and highly configurable identity management service. Built entirely on Node.js, it acts as an **abstraction layer between downstream Client Applications and various Identity Providers (IdPs)**, standardizing both user-level and machine-to-machine (application-level) authentication flows.",
   "main": "dist/index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "npx tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
