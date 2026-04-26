@@ -5,12 +5,22 @@ import rateLimit from 'express-rate-limit';
 import { createAuthRoutes } from './interfaces/routes/auth.routes';
 import { createApiKeyRoutes } from './interfaces/routes/api-key.routes';
 import { createIntegrationRoutes } from './interfaces/routes/integration.routes';
+import { createAdminRoutes } from './interfaces/routes/admin.routes';
+import { createM2mRoutes } from './interfaces/routes/m2m.routes';
 import { errorHandler } from './infrastructure/middlewares/error-handler';
 import { asyncHandler } from './infrastructure/middlewares/async-handler';
+import { resolveTenant } from './infrastructure/middlewares/tenant.middleware';
 import type { IAuthService } from './use-cases/auth/auth.service';
 import type { IApiKeyService } from './use-cases/api-key/api-key.service';
+import type { IAdminService } from './use-cases/admin/admin.service';
+import type { IM2mService } from './use-cases/m2m/m2m.service';
 
-export function createApp(authService: IAuthService, apiKeyService?: IApiKeyService): express.Express {
+export function createApp(
+  authService: IAuthService,
+  apiKeyService?: IApiKeyService,
+  adminService?: IAdminService,
+  m2mService?: IM2mService,
+): express.Express {
   const app = express();
 
   app.set('trust proxy', 1);
@@ -39,6 +49,7 @@ export function createApp(authService: IAuthService, apiKeyService?: IApiKeyServ
   app.use(generalLimiter);
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ limit: '10mb', extended: true }));
+  app.use(resolveTenant);
   app.disable('x-powered-by');
 
   app.get(
@@ -52,8 +63,17 @@ export function createApp(authService: IAuthService, apiKeyService?: IApiKeyServ
   app.use('/auth', authLimiter, authRoutes);
 
   if (apiKeyService) {
-    app.use('/auth/api-keys', authLimiter, createApiKeyRoutes(apiKeyService));
+    // /auth/api-keys already passes through /auth + authLimiter above.
+    app.use('/auth/api-keys', createApiKeyRoutes(apiKeyService));
     app.use('/integrations', createIntegrationRoutes(apiKeyService));
+  }
+
+  if (adminService) {
+    app.use('/admin', createAdminRoutes(adminService));
+  }
+
+  if (m2mService) {
+    app.use('/m2m', createM2mRoutes(m2mService));
   }
 
   app.use((_req, res) => {
