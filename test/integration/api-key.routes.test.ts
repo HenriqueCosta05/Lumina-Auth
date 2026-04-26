@@ -124,6 +124,7 @@ describe('Api Key Routes Integration Tests', () => {
         userId: 'user-123',
         name: 'Primary',
         prefix: 'prefix-1',
+        tenantId: 'tenant-1',
       });
 
       const response = await request(app)
@@ -133,6 +134,7 @@ describe('Api Key Routes Integration Tests', () => {
       expect(response.status).toBe(200);
       expect(response.body.data).toHaveProperty('apiKeyId', 'api-key-1');
       expect(response.body.data).toHaveProperty('userId', 'user-123');
+      expect(response.body.data).toHaveProperty('tenantId', 'tenant-1');
     });
 
     it('should reject missing api keys', async () => {

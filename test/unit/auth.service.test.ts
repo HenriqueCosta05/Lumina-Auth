@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 import type { IAuthRepository } from '../../src/interfaces/repositories/auth.repository.interface';
 import { AuthService } from '../../src/use-cases/auth/auth.service';
-import { ConflictError, UnauthorizedError } from '../../src/infrastructure/utils/errors';
+import { ConflictError, ForbiddenError, UnauthorizedError } from '../../src/infrastructure/utils/errors';
 import { hashSync } from 'bcryptjs';
 
 // Mock implementation of IAuthRepository
@@ -110,6 +110,57 @@ describe('AuthService', () => {
         }),
       ).rejects.toThrow(ConflictError);
     });
+
+    it('should create tenant and bind user during tenant-scoped registration', async () => {
+      const mockUser = {
+        id: 'user-456',
+        email: 'tenant-user@example.com',
+        passwordHash: 'hashed-password',
+        firstName: null,
+        lastName: null,
+        isActive: true,
+        role: 'USER' as const,
+        tenantId: 'tenant-1',
+        mfaEnabled: false,
+        mfaSecret: null,
+        deletedAt: null,
+        lastLoginAt: null,
+        failedAttempts: 0,
+        lockedUntil: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      jest.mocked(mockRepository.getTenantPolicyByTenantId).mockResolvedValue({
+        allowEmailPassword: true,
+        allowSocialLogin: true,
+        requireMfa: false,
+        allowM2m: true,
+        allowApiKeys: true,
+      });
+      jest.mocked(mockRepository.findUserByEmail).mockResolvedValue(null);
+      jest.mocked(mockRepository.createUser).mockResolvedValue(mockUser);
+      jest.mocked(mockRepository.saveRefreshToken).mockResolvedValue('token-id');
+      jest.mocked(mockRepository.updateLastLogin).mockResolvedValue(undefined);
+
+      await authService.register(
+        {
+          email: 'tenant-user@example.com',
+          password: 'SecurePass123!',
+        },
+        undefined,
+        'tenant-1',
+      );
+
+      expect(mockRepository.createDefaultTenantIfMissing).toHaveBeenCalledWith('tenant-1');
+      expect(mockRepository.createUser).toHaveBeenCalledWith(
+        'tenant-user@example.com',
+        expect.any(String),
+        undefined,
+        undefined,
+        'tenant-1',
+      );
+    });
   });
 
   describe('login', () => {
@@ -158,6 +209,47 @@ describe('AuthService', () => {
           password: 'password',
         }),
       ).rejects.toThrow(UnauthorizedError);
+    });
+
+    it('should reject login when user is outside tenant scope', async () => {
+      const mockUser = {
+        id: 'user-123',
+        email: 'test@example.com',
+        passwordHash: hashSync('SecurePass123!', 1),
+        firstName: 'John',
+        lastName: null,
+        isActive: true,
+        role: 'USER' as const,
+        tenantId: null,
+        mfaEnabled: false,
+        mfaSecret: null,
+        deletedAt: null,
+        lastLoginAt: null,
+        failedAttempts: 0,
+        lockedUntil: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      jest.mocked(mockRepository.getTenantPolicyByTenantId).mockResolvedValue({
+        allowEmailPassword: true,
+        allowSocialLogin: true,
+        requireMfa: false,
+        allowM2m: true,
+        allowApiKeys: true,
+      });
+      jest.mocked(mockRepository.findUserByEmail).mockResolvedValue(mockUser);
+
+      await expect(
+        authService.login(
+          {
+            email: 'test@example.com',
+            password: 'SecurePass123!',
+          },
+          undefined,
+          'tenant-1',
+        ),
+      ).rejects.toThrow(ForbiddenError);
     });
   });
 

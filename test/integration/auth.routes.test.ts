@@ -59,6 +59,36 @@ describe('Auth Routes Integration Tests', () => {
       expect(response.body.data.user).toHaveProperty('email');
     });
 
+    it('should pass tenant context from header to service on register', async () => {
+      jest.mocked(authService.register).mockResolvedValue({
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        user: {
+          id: 'user-123',
+          email: 'tenant-user@example.com',
+          firstName: 'John',
+          lastName: 'Tenant',
+        },
+      });
+
+      const response = await request(app)
+        .post('/auth/register')
+        .set('x-tenant-id', 'tenant-1')
+        .send({
+          email: 'tenant-user@example.com',
+          password: 'SecurePass123!',
+          firstName: 'John',
+          lastName: 'Tenant',
+        });
+
+      expect(response.status).toBe(201);
+      expect(authService.register).toHaveBeenCalledWith(
+        expect.objectContaining({ email: 'tenant-user@example.com' }),
+        expect.any(Object),
+        'tenant-1',
+      );
+    });
+
     it('should return 400 for invalid email', async () => {
       const response = await request(app).post('/auth/register').send({
         email: 'invalid-email',

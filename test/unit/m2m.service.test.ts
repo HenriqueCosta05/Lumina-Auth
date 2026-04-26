@@ -45,6 +45,27 @@ describe('M2mService', () => {
     expect(result.scopes).toEqual(['billing:read']);
   });
 
+  it('rejects client creation outside requester tenant scope', async () => {
+    await expect(
+      service.createClient(
+        {
+          name: 'Cross Tenant Worker',
+          tenantId: 'tenant-b',
+          scopes: [],
+        },
+        'tenant-a',
+      ),
+    ).rejects.toThrow(ForbiddenError);
+  });
+
+  it('lists clients using tenant filter when provided', async () => {
+    jest.mocked(repository.listClients).mockResolvedValue([]);
+
+    await service.listClients('tenant-a');
+
+    expect(repository.listClients).toHaveBeenCalledWith('tenant-a');
+  });
+
   it('rejects invalid credentials on token issue', async () => {
     jest.mocked(repository.findByClientId).mockResolvedValue(null);
 

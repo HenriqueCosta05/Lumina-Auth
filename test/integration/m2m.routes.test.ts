@@ -72,5 +72,20 @@ describe('M2M Routes Integration Tests', () => {
 
     expect(response.status).toBe(201);
     expect(response.body.data).toHaveProperty('clientId');
+    expect(m2mService.createClient).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId: 'tenant-1' }),
+      'tenant-1',
+    );
+  });
+
+  it('lists machine clients scoped to admin tenant', async () => {
+    jest.mocked(m2mService.listClients).mockResolvedValue([]);
+
+    const response = await request(app)
+      .get('/m2m/clients')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
+    expect(m2mService.listClients).toHaveBeenCalledWith('tenant-1');
   });
 });

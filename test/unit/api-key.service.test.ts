@@ -11,6 +11,7 @@ const createMockRepository = (): IApiKeyRepository => ({
   findActiveApiKeyByPrefix: jest.fn(),
   revokeApiKey: jest.fn(),
   updateLastUsedAt: jest.fn(),
+  getTenantPolicy: jest.fn(),
 } as IApiKeyRepository);
 
 describe('ApiKeyService', () => {
@@ -28,6 +29,7 @@ describe('ApiKeyService', () => {
       jest.mocked(mockRepository.createApiKey).mockImplementation(async (userId, name, keyPrefix, keyHash) => ({
         id: 'api-key-1',
         userId,
+        tenantId: 'tenant-1',
         name,
         keyPrefix,
         keyHash,
@@ -60,6 +62,7 @@ describe('ApiKeyService', () => {
         {
           id: 'api-key-1',
           userId: 'user-123',
+          tenantId: 'tenant-1',
           name: 'Primary',
           keyPrefix: 'prefix-1',
           keyHash: 'hash-1',
@@ -92,6 +95,7 @@ describe('ApiKeyService', () => {
       jest.mocked(mockRepository.findApiKeyById).mockResolvedValue({
         id: 'api-key-1',
         userId: 'user-123',
+        tenantId: 'tenant-1',
         name: 'Primary',
         keyPrefix: 'prefix-1',
         keyHash: 'hash-1',
@@ -104,6 +108,7 @@ describe('ApiKeyService', () => {
       jest.mocked(mockRepository.revokeApiKey).mockResolvedValue({
         id: 'api-key-1',
         userId: 'user-123',
+        tenantId: 'tenant-1',
         name: 'Primary',
         keyPrefix: 'prefix-1',
         keyHash: 'hash-1',
@@ -124,6 +129,7 @@ describe('ApiKeyService', () => {
       jest.mocked(mockRepository.findApiKeyById).mockResolvedValue({
         id: 'api-key-1',
         userId: 'user-999',
+        tenantId: 'tenant-2',
         name: 'Primary',
         keyPrefix: 'prefix-1',
         keyHash: 'hash-1',
@@ -144,6 +150,7 @@ describe('ApiKeyService', () => {
       jest.mocked(mockRepository.findActiveApiKeyByPrefix).mockResolvedValue({
         id: 'api-key-1',
         userId: 'user-123',
+        tenantId: 'tenant-1',
         name: 'Primary',
         keyPrefix: 'prefix-1',
         keyHash: hashApiKeySecret('super-secret-value'),
@@ -162,12 +169,52 @@ describe('ApiKeyService', () => {
         userId: 'user-123',
         name: 'Primary',
         prefix: 'prefix-1',
+        tenantId: 'tenant-1',
       });
       expect(mockRepository.updateLastUsedAt).toHaveBeenCalled();
     });
 
     it('should reject invalid keys', async () => {
       await expect(apiKeyService.authenticateApiKey('invalid')).rejects.toBeInstanceOf(UnauthorizedError);
+    });
+
+    it('should reject tenant-mismatched API key usage', async () => {
+      const rawKey = 'prefix-1.super-secret-value';
+      jest.mocked(mockRepository.findActiveApiKeyByPrefix).mockResolvedValue({
+        id: 'api-key-1',
+        userId: 'user-123',
+        tenantId: 'tenant-a',
+        name: 'Primary',
+        keyPrefix: 'prefix-1',
+        keyHash: hashApiKeySecret('super-secret-value'),
+        isActive: true,
+        lastUsedAt: null,
+        revokedAt: null,
+        createdAt: new Date('2026-04-25T00:00:00.000Z'),
+        updatedAt: new Date('2026-04-25T00:00:00.000Z'),
+      });
+
+      await expect(apiKeyService.authenticateApiKey(rawKey, 'tenant-b')).rejects.toBeInstanceOf(ForbiddenError);
+    });
+
+    it('should reject API key auth when tenant policy disables API keys', async () => {
+      const rawKey = 'prefix-1.super-secret-value';
+      jest.mocked(mockRepository.findActiveApiKeyByPrefix).mockResolvedValue({
+        id: 'api-key-1',
+        userId: 'user-123',
+        tenantId: 'tenant-a',
+        name: 'Primary',
+        keyPrefix: 'prefix-1',
+        keyHash: hashApiKeySecret('super-secret-value'),
+        isActive: true,
+        lastUsedAt: null,
+        revokedAt: null,
+        createdAt: new Date('2026-04-25T00:00:00.000Z'),
+        updatedAt: new Date('2026-04-25T00:00:00.000Z'),
+      });
+      jest.mocked(mockRepository.getTenantPolicy).mockResolvedValue({ allowApiKeys: false });
+
+      await expect(apiKeyService.authenticateApiKey(rawKey, 'tenant-a')).rejects.toBeInstanceOf(ForbiddenError);
     });
   });
 });
