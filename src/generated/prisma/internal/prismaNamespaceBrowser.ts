@@ -54,7 +54,14 @@ export const ModelName = {
   User: 'User',
   RefreshToken: 'RefreshToken',
   AccountLockLog: 'AccountLockLog',
-  ApiKey: 'ApiKey'
+  ApiKey: 'ApiKey',
+  SocialAccount: 'SocialAccount',
+  Session: 'Session',
+  MfaRecoveryCode: 'MfaRecoveryCode',
+  Tenant: 'Tenant',
+  TenantPolicy: 'TenantPolicy',
+  MachineClient: 'MachineClient',
+  GdprRequest: 'GdprRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -80,6 +87,11 @@ export const UserScalarFieldEnum = {
   firstName: 'firstName',
   lastName: 'lastName',
   isActive: 'isActive',
+  role: 'role',
+  tenantId: 'tenantId',
+  mfaEnabled: 'mfaEnabled',
+  mfaSecret: 'mfaSecret',
+  deletedAt: 'deletedAt',
   lastLoginAt: 'lastLoginAt',
   failedAttempts: 'failedAttempts',
   lockedUntil: 'lockedUntil',
@@ -94,6 +106,7 @@ export const RefreshTokenScalarFieldEnum = {
   id: 'id',
   token: 'token',
   userId: 'userId',
+  sessionId: 'sessionId',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
   createdAt: 'createdAt'
@@ -127,6 +140,100 @@ export const ApiKeyScalarFieldEnum = {
 } as const
 
 export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof ApiKeyScalarFieldEnum]
+
+
+export const SocialAccountScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  providerUserId: 'providerUserId',
+  email: 'email',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SocialAccountScalarFieldEnum = (typeof SocialAccountScalarFieldEnum)[keyof typeof SocialAccountScalarFieldEnum]
+
+
+export const SessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceName: 'deviceName',
+  userAgent: 'userAgent',
+  ipHash: 'ipHash',
+  lastSeenAt: 'lastSeenAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
+export const MfaRecoveryCodeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  codeHash: 'codeHash',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MfaRecoveryCodeScalarFieldEnum = (typeof MfaRecoveryCodeScalarFieldEnum)[keyof typeof MfaRecoveryCodeScalarFieldEnum]
+
+
+export const TenantScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
+
+
+export const TenantPolicyScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  allowEmailPassword: 'allowEmailPassword',
+  allowSocialLogin: 'allowSocialLogin',
+  requireMfa: 'requireMfa',
+  allowM2m: 'allowM2m',
+  allowApiKeys: 'allowApiKeys',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TenantPolicyScalarFieldEnum = (typeof TenantPolicyScalarFieldEnum)[keyof typeof TenantPolicyScalarFieldEnum]
+
+
+export const MachineClientScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  name: 'name',
+  clientId: 'clientId',
+  clientSecretHash: 'clientSecretHash',
+  scopes: 'scopes',
+  isActive: 'isActive',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MachineClientScalarFieldEnum = (typeof MachineClientScalarFieldEnum)[keyof typeof MachineClientScalarFieldEnum]
+
+
+export const GdprRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  status: 'status',
+  requestedAt: 'requestedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type GdprRequestScalarFieldEnum = (typeof GdprRequestScalarFieldEnum)[keyof typeof GdprRequestScalarFieldEnum]
 
 
 export const SortOrder = {

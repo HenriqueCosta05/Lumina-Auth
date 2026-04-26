@@ -10,6 +10,17 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum SocialProvider {
+  GOOGLE
+  GITHUB
+  META
+}
+
 // User model for email/password authentication
 model User {
   id              String    @id @default(cuid())
@@ -18,6 +29,11 @@ model User {
   firstName       String?
   lastName        String?
   isActive        Boolean   @default(true)
+  role            UserRole  @default(USER)
+  tenantId        String?
+  mfaEnabled      Boolean   @default(false)
+  mfaSecret       String?
+  deletedAt       DateTime?
   lastLoginAt     DateTime?
   failedAttempts  Int       @default(0)
   lockedUntil     DateTime?
@@ -28,9 +44,15 @@ model User {
   refreshTokens   RefreshToken[]
   accountLockLog  AccountLockLog[]
   apiKeys         ApiKey[]
+  socialAccounts  SocialAccount[]
+  sessions        Session[]
+  mfaRecoveryCodes MfaRecoveryCode[]
+  tenant          Tenant?   @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  gdprRequests    GdprRequest[]
 
   @@index([email])
   @@index([isActive])
+  @@index([tenantId])
 }
 
 // Refresh token model for token rotation
@@ -38,14 +60,17 @@ model RefreshToken {
   id              String    @id @default(cuid())
   token           String    @unique
   userId          String
+  sessionId       String?
   expiresAt       DateTime
   revokedAt       DateTime?
   createdAt       DateTime  @default(now())
 
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session         Session?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([token])
+  @@index([sessionId])
 }
 
 // Account lock audit log
@@ -79,4 +104,110 @@ model ApiKey {
   @@index([userId])
   @@index([keyPrefix])
   @@index([isActive])
+}
+
+model SocialAccount {
+  id              String         @id @default(cuid())
+  userId          String
+  provider        SocialProvider
+  providerUserId  String
+  email           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+}
+
+model Session {
+  id              String      @id @default(cuid())
+  userId          String
+  deviceName      String?
+  userAgent       String?
+  ipHash          String?
+  lastSeenAt      DateTime?
+  revokedAt       DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens   RefreshToken[]
+
+  @@index([userId])
+  @@index([revokedAt])
+}
+
+model MfaRecoveryCode {
+  id              String    @id @default(cuid())
+  userId          String
+  codeHash        String
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Tenant {
+  id              String        @id @default(cuid())
+  name            String
+  slug            String        @unique
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  users           User[]
+  policy          TenantPolicy?
+  machineClients  MachineClient[]
+
+  @@index([slug])
+}
+
+model TenantPolicy {
+  id                String    @id @default(cuid())
+  tenantId          String    @unique
+  allowEmailPassword Boolean  @default(true)
+  allowSocialLogin  Boolean   @default(true)
+  requireMfa        Boolean   @default(false)
+  allowM2m          Boolean   @default(true)
+  allowApiKeys      Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model MachineClient {
+  id                String    @id @default(cuid())
+  tenantId          String?
+  name              String
+  clientId          String    @unique
+  clientSecretHash  String
+  scopes            String[]
+  isActive          Boolean   @default(true)
+  lastUsedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  tenant            Tenant?   @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([clientId])
+}
+
+model GdprRequest {
+  id               String   @id @default(cuid())
+  userId           String
+  type             String
+  status           String
+  requestedAt      DateTime @default(now())
+  completedAt      DateTime?
+
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
 }

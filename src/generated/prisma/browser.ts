@@ -37,3 +37,38 @@ export type AccountLockLog = Prisma.AccountLockLogModel
  * 
  */
 export type ApiKey = Prisma.ApiKeyModel
+/**
+ * Model SocialAccount
+ * 
+ */
+export type SocialAccount = Prisma.SocialAccountModel
+/**
+ * Model Session
+ * 
+ */
+export type Session = Prisma.SessionModel
+/**
+ * Model MfaRecoveryCode
+ * 
+ */
+export type MfaRecoveryCode = Prisma.MfaRecoveryCodeModel
+/**
+ * Model Tenant
+ * 
+ */
+export type Tenant = Prisma.TenantModel
+/**
+ * Model TenantPolicy
+ * 
+ */
+export type TenantPolicy = Prisma.TenantPolicyModel
+/**
+ * Model MachineClient
+ * 
+ */
+export type MachineClient = Prisma.MachineClientModel
+/**
+ * Model GdprRequest
+ * 
+ */
+export type GdprRequest = Prisma.GdprRequestModel

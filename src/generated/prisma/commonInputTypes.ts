@@ -49,6 +49,13 @@ export type BoolFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
 }
 
+export type EnumUserRoleFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserRoleFilter<$PrismaModel> | $Enums.UserRole
+}
+
 export type DateTimeNullableFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -131,6 +138,16 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type EnumUserRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserRoleWithAggregatesFilter<$PrismaModel> | $Enums.UserRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserRoleFilter<$PrismaModel>
+}
+
 export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -175,6 +192,23 @@ export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
+export type EnumSocialProviderFilter<$PrismaModel = never> = {
+  equals?: $Enums.SocialProvider | Prisma.EnumSocialProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.SocialProvider[] | Prisma.ListEnumSocialProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SocialProvider[] | Prisma.ListEnumSocialProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSocialProviderFilter<$PrismaModel> | $Enums.SocialProvider
+}
+
+export type EnumSocialProviderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SocialProvider | Prisma.EnumSocialProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.SocialProvider[] | Prisma.ListEnumSocialProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SocialProvider[] | Prisma.ListEnumSocialProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSocialProviderWithAggregatesFilter<$PrismaModel> | $Enums.SocialProvider
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSocialProviderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSocialProviderFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -206,6 +240,13 @@ export type NestedStringNullableFilter<$PrismaModel = never> = {
 export type NestedBoolFilter<$PrismaModel = never> = {
   equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
   not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type NestedEnumUserRoleFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserRoleFilter<$PrismaModel> | $Enums.UserRole
 }
 
 export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
@@ -294,6 +335,16 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type NestedEnumUserRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserRoleWithAggregatesFilter<$PrismaModel> | $Enums.UserRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserRoleFilter<$PrismaModel>
+}
+
 export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -347,6 +398,23 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
+}
+
+export type NestedEnumSocialProviderFilter<$PrismaModel = never> = {
+  equals?: $Enums.SocialProvider | Prisma.EnumSocialProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.SocialProvider[] | Prisma.ListEnumSocialProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SocialProvider[] | Prisma.ListEnumSocialProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSocialProviderFilter<$PrismaModel> | $Enums.SocialProvider
+}
+
+export type NestedEnumSocialProviderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SocialProvider | Prisma.EnumSocialProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.SocialProvider[] | Prisma.ListEnumSocialProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SocialProvider[] | Prisma.ListEnumSocialProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSocialProviderWithAggregatesFilter<$PrismaModel> | $Enums.SocialProvider
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSocialProviderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSocialProviderFilter<$PrismaModel>
 }
 
 
