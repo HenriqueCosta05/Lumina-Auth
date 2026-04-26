@@ -81,16 +81,16 @@ For complete API documentation, see [API.md](./API.md)
    - Jest + Supertest for testing
    - Clean architecture following SOLID principles
 
-### 🚀 Planned Features
+### 🚀 Recently Implemented
 
-- Social OAuth 2.0 / OIDC (Google, GitHub, Meta)
-- Machine-to-Machine (M2M) authentication
+- Social OAuth 2.0 / OIDC-style provider login flow (Google, GitHub, Meta)
+- Machine-to-Machine (M2M) authentication with client credentials
 - API Keys for third-party integrations
-- Multi-factor authentication (MFA)
-- Session management & device tracking
-- Admin dashboard for user management
-- GDPR compliance features (data export, deletion)
-- Tenant-specific configuration policies
+- Multi-factor authentication (MFA) with TOTP
+- Session management & device tracking with selective revocation
+- Admin management endpoints for users and sessions
+- GDPR compliance features (data export, account deletion)
+- Tenant-specific authentication policies
 
 ## Core Features (Vision)
 
