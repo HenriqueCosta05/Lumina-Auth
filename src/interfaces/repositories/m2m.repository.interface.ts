@@ -18,7 +18,7 @@ export interface IM2mRepository {
     clientSecretHash: string;
     scopes: string[];
   }): Promise<MachineClientRecord>;
-  listClients(): Promise<MachineClientRecord[]>;
+  listClients(tenantId?: string): Promise<MachineClientRecord[]>;
   findByClientId(clientId: string): Promise<MachineClientRecord | null>;
   updateLastUsedAt(clientId: string, at: Date): Promise<void>;
   getTenantPolicy(tenantId: string): Promise<{ allowM2m: boolean } | null>;

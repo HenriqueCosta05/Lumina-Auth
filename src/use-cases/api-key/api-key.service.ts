@@ -18,7 +18,7 @@ export interface IApiKeyService {
   createApiKey(userId: string, payload: CreateApiKeyBodyDto): Promise<CreatedApiKeyDto>;
   listApiKeys(userId: string): Promise<ApiKeySummaryDto[]>;
   revokeApiKey(userId: string, apiKeyId: string): Promise<ApiKeySummaryDto>;
-  authenticateApiKey(rawKey: string): Promise<ApiKeyAuthContextDto>;
+  authenticateApiKey(rawKey: string, tenantId?: string): Promise<ApiKeyAuthContextDto>;
 }
 
 function toSummaryDto(apiKey: ApiKeyRecord): ApiKeySummaryDto {
@@ -75,7 +75,7 @@ export class ApiKeyService implements IApiKeyService {
     return toSummaryDto(revokedApiKey);
   }
 
-  async authenticateApiKey(rawKey: string): Promise<ApiKeyAuthContextDto> {
+  async authenticateApiKey(rawKey: string, tenantId?: string): Promise<ApiKeyAuthContextDto> {
     const parsedKey = parseApiKey(rawKey);
 
     if (!parsedKey) {
@@ -92,6 +92,18 @@ export class ApiKeyService implements IApiKeyService {
       throw new UnauthorizedError(t('auth.apiKeys.invalidKey', 'Invalid API key'));
     }
 
+    if (tenantId && apiKey.tenantId !== tenantId) {
+      throw new ForbiddenError(t('auth.tenant.crossTenantDenied', 'This identity does not belong to the current tenant'));
+    }
+
+    if (apiKey.tenantId) {
+      const policy = await this.apiKeyRepository.getTenantPolicy(apiKey.tenantId);
+
+      if (policy && !policy.allowApiKeys) {
+        throw new ForbiddenError(t('auth.apiKeys.disabled', 'API key authentication is disabled for this tenant'));
+      }
+    }
+
     await this.apiKeyRepository.updateLastUsedAt(apiKey.id, new Date());
 
     return {
@@ -99,6 +111,7 @@ export class ApiKeyService implements IApiKeyService {
       userId: apiKey.userId,
       name: apiKey.name,
       prefix: apiKey.keyPrefix,
+      tenantId: apiKey.tenantId,
     };
   }
 }

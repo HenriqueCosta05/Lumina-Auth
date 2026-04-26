@@ -1,6 +1,7 @@
 export interface ApiKeyRecord {
   id: string;
   userId: string;
+  tenantId: string | null;
   name: string;
   keyPrefix: string;
   keyHash: string;
@@ -18,4 +19,5 @@ export interface IApiKeyRepository {
   findActiveApiKeyByPrefix(prefix: string): Promise<ApiKeyRecord | null>;
   revokeApiKey(apiKeyId: string): Promise<ApiKeyRecord>;
   updateLastUsedAt(apiKeyId: string, lastUsedAt: Date): Promise<void>;
+  getTenantPolicy(tenantId: string): Promise<{ allowApiKeys: boolean } | null>;
 }

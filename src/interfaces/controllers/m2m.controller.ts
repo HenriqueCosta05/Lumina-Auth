@@ -26,13 +26,13 @@ export class M2mController {
       throw new ValidationError(t('auth.errors.validationError', 'Validation error'), validation.error.issues);
     }
 
-    const result = await this.m2mService.createClient(validation.data);
+    const result = await this.m2mService.createClient(validation.data, req.tenantId);
 
     res.status(201).json({ data: result });
   }
 
-  async listClients(_req: Request, res: Response): Promise<void> {
-    const clients = await this.m2mService.listClients();
+  async listClients(req: Request, res: Response): Promise<void> {
+    const clients = await this.m2mService.listClients(req.tenantId);
 
     res.status(200).json({ data: clients });
   }

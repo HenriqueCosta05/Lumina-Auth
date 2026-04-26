@@ -24,7 +24,8 @@
       "invalidKey": "Invalid API key",
       "missingKey": "API key is required",
       "forbidden": "You do not have permission to modify this API key",
-      "alreadyRevoked": "API key is already revoked"
+      "alreadyRevoked": "API key is already revoked",
+      "disabled": "API key authentication is disabled for this tenant"
     },
     "mfa": {
       "required": "MFA code is required or invalid",

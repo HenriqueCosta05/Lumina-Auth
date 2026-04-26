@@ -10,7 +10,7 @@ function hashSecret(secret: string): string {
 }
 
 export interface IM2mService {
-  createClient(payload: CreateM2mClientBodyDto): Promise<{
+  createClient(payload: CreateM2mClientBodyDto, requesterTenantId?: string): Promise<{
     id: string;
     clientId: string;
     clientSecret: string;
@@ -19,20 +19,25 @@ export interface IM2mService {
     scopes: string[];
     createdAt: string;
   }>;
-  listClients(): Promise<Array<{ id: string; clientId: string; name: string; tenantId?: string | null; scopes: string[]; isActive: boolean; createdAt: string }>>;
+  listClients(tenantId?: string): Promise<Array<{ id: string; clientId: string; name: string; tenantId?: string | null; scopes: string[]; isActive: boolean; createdAt: string }>>;
   token(payload: M2mTokenBodyDto, tenantId?: string): Promise<{ accessToken: string; tokenType: 'Bearer'; expiresIn: number; scope: string }>;
 }
 
 export class M2mService implements IM2mService {
   constructor(private readonly m2mRepository: IM2mRepository) {}
 
-  async createClient(payload: CreateM2mClientBodyDto) {
+  async createClient(payload: CreateM2mClientBodyDto, requesterTenantId?: string) {
+    if (requesterTenantId && payload.tenantId && payload.tenantId !== requesterTenantId) {
+      throw new ForbiddenError(t('auth.tenant.crossTenantDenied', 'Client does not belong to this tenant'));
+    }
+
     const secret = randomBytes(24).toString('base64url');
     const clientId = `m2m_${randomBytes(12).toString('hex')}`;
+    const resolvedTenantId = payload.tenantId ?? requesterTenantId;
 
     const client = await this.m2mRepository.createClient({
       name: payload.name,
-      tenantId: payload.tenantId,
+      tenantId: resolvedTenantId,
       clientId,
       clientSecretHash: hashSecret(secret),
       scopes: payload.scopes,
@@ -49,8 +54,8 @@ export class M2mService implements IM2mService {
     };
   }
 
-  async listClients() {
-    const clients = await this.m2mRepository.listClients();
+  async listClients(tenantId?: string) {
+    const clients = await this.m2mRepository.listClients(tenantId);
 
     return clients.map(client => ({
       id: client.id,

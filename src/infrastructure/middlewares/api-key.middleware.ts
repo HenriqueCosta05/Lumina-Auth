@@ -12,12 +12,13 @@ export const authenticateApiKey = (apiKeyService: IApiKeyService) =>
       throw new UnauthorizedError(t('auth.apiKeys.missingKey', 'API key is required'));
     }
 
-    const context = await apiKeyService.authenticateApiKey(apiKey.trim());
+    const context = await apiKeyService.authenticateApiKey(apiKey.trim(), req.tenantId);
 
     req.apiKeyId = context.apiKeyId;
     req.apiKeyUserId = context.userId;
     req.apiKeyName = context.name;
     req.apiKeyPrefix = context.prefix;
+    req.apiKeyTenantId = context.tenantId ?? undefined;
 
     next();
   });

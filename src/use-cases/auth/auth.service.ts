@@ -26,7 +26,7 @@ import type {
 import type { IAuthRepository } from '../../interfaces/repositories/auth.repository.interface';
 
 export interface IAuthService {
-  register(registerDto: RegisterUserBodyDto, sessionContext?: SessionContextDto): Promise<AuthResponseDto>;
+  register(registerDto: RegisterUserBodyDto, sessionContext?: SessionContextDto, tenantId?: string): Promise<AuthResponseDto>;
   login(loginDto: LoginUserBodyDto, sessionContext?: SessionContextDto, tenantId?: string): Promise<AuthResponseDto>;
   socialLogin(payload: SocialLoginBodyDto, sessionContext?: SessionContextDto, tenantId?: string): Promise<AuthResponseDto>;
   refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken: string }>;
@@ -132,10 +132,20 @@ export class AuthService implements IAuthService {
     };
   }
 
-  async register(registerDto: RegisterUserBodyDto, sessionContext?: SessionContextDto): Promise<AuthResponseDto> {
+  async register(
+    registerDto: RegisterUserBodyDto,
+    sessionContext?: SessionContextDto,
+    tenantId?: string,
+  ): Promise<AuthResponseDto> {
+    await this.ensurePolicyAllowsEmailPassword(tenantId);
+
     const existingUser = await this.authRepository.findUserByEmail(registerDto.email);
     if (existingUser) {
       throw new ConflictError(t('auth.register.emailAlreadyExists', 'Email is already registered'));
+    }
+
+    if (tenantId) {
+      await this.authRepository.createDefaultTenantIfMissing(tenantId);
     }
 
     const passwordHash = await hashPassword(registerDto.password);
@@ -144,6 +154,7 @@ export class AuthService implements IAuthService {
       passwordHash,
       registerDto.firstName,
       registerDto.lastName,
+      tenantId,
     );
 
     await this.authRepository.updateLastLogin(user.id);
@@ -197,7 +208,7 @@ export class AuthService implements IAuthService {
       }
     }
 
-    if (tenantId && user.tenantId && user.tenantId !== tenantId) {
+    if (tenantId && user.tenantId !== tenantId) {
       throw new ForbiddenError(t('auth.tenant.crossTenantDenied', 'User does not belong to this tenant'));
     }
 
@@ -220,12 +231,17 @@ export class AuthService implements IAuthService {
       user = await this.authRepository.findUserByEmail(identity.email);
 
       if (!user) {
+        if (tenantId) {
+          await this.authRepository.createDefaultTenantIfMissing(tenantId);
+        }
+
         const randomPassword = await hashPassword(`social:${identity.provider}:${identity.providerUserId}`);
         user = await this.authRepository.createUser(
           identity.email,
           randomPassword,
           identity.firstName,
           identity.lastName,
+          tenantId,
         );
       }
 
@@ -237,7 +253,7 @@ export class AuthService implements IAuthService {
       );
     }
 
-    if (tenantId && user.tenantId && user.tenantId !== tenantId) {
+    if (tenantId && user.tenantId !== tenantId) {
       throw new ForbiddenError(t('auth.tenant.crossTenantDenied', 'User does not belong to this tenant'));
     }
 

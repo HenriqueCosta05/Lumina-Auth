@@ -75,6 +75,7 @@ export class ApiKeyController {
         userId: req.apiKeyUserId,
         name: req.apiKeyName,
         prefix: req.apiKeyPrefix,
+        tenantId: req.apiKeyTenantId ?? null,
       },
     });
   }

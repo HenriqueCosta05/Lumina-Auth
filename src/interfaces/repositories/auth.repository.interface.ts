@@ -40,7 +40,13 @@ export interface IAuthRepository {
   findUserByEmail(email: string): Promise<User | null>;
   findUserById(id: string): Promise<User | null>;
   findUserByProviderAccount(provider: 'GOOGLE' | 'GITHUB' | 'META', providerUserId: string): Promise<User | null>;
-  createUser(email: string, passwordHash: string, firstName?: string, lastName?: string): Promise<User>;
+  createUser(
+    email: string,
+    passwordHash: string,
+    firstName?: string,
+    lastName?: string,
+    tenantId?: string,
+  ): Promise<User>;
   upsertSocialAccount(
     userId: string,
     provider: 'GOOGLE' | 'GITHUB' | 'META',

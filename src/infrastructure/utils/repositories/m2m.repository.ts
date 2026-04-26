@@ -34,8 +34,9 @@ export class M2mRepository implements IM2mRepository {
     });
   }
 
-  async listClients(): Promise<MachineClientRecord[]> {
+  async listClients(tenantId?: string): Promise<MachineClientRecord[]> {
     return this.prisma.machineClient.findMany({
+      where: tenantId ? { tenantId } : undefined,
       orderBy: { createdAt: 'desc' },
     });
   }

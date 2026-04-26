@@ -45,7 +45,7 @@ export class AuthController {
       );
     }
 
-    const result = await this.authService.register(validation.data, this.getSessionContext(req));
+    const result = await this.authService.register(validation.data, this.getSessionContext(req), req.tenantId);
 
     res.status(201).json({
       data: result,

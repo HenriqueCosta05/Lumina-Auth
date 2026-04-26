@@ -47,6 +47,7 @@ export class AuthRepository implements IAuthRepository {
     passwordHash: string,
     firstName?: string,
     lastName?: string,
+    tenantId?: string,
   ): Promise<User> {
     return this.prisma.user.create({
       data: {
@@ -54,6 +55,7 @@ export class AuthRepository implements IAuthRepository {
         passwordHash,
         firstName: firstName || null,
         lastName: lastName || null,
+        tenantId: tenantId || null,
       },
     });
   }

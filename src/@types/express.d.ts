@@ -12,6 +12,7 @@ declare global {
       apiKeyUserId?: string;
       apiKeyName?: string;
       apiKeyPrefix?: string;
+      apiKeyTenantId?: string;
       machineClientId?: string;
       machineScopes?: string[];
     }

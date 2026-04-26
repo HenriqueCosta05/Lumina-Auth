@@ -37,4 +37,5 @@ export interface ApiKeyAuthContextDto {
   userId: string;
   name: string;
   prefix: string;
+  tenantId: string | null;
 }
