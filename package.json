@@ -1,6 +1,6 @@
 {
   "name": "lumina-auth",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "The `Lumina Auth System` is a centralized, secure, and highly configurable identity management service. Built entirely on Node.js, it acts as an **abstraction layer between downstream Client Applications and various Identity Providers (IdPs)**, standardizing both user-level and machine-to-machine (application-level) authentication flows.",
   "main": "dist/index.js",
   "scripts": {
@@ -14,7 +14,8 @@
     "test:cov": "jest --coverage",
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "check:security": "npx qlscan scan"
   },
   "repository": {
     "type": "git",
