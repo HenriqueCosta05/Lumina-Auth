@@ -93,9 +93,29 @@ See `.env.example` for all available configuration options.
 ### Authentication
 - `POST /auth/register` - Register new user
 - `POST /auth/login` - Login with email and password
+- `POST /auth/social/login` - Login/register via social provider
 - `POST /auth/refresh` - Refresh access token
 - `POST /auth/logout` - Logout user
 - `GET /auth/me` - Get current user profile (requires Bearer token)
+
+### API Keys & Integrations
+- `POST /auth/api-keys` - Create API key (requires Bearer token)
+- `GET /auth/api-keys` - List API keys (requires Bearer token)
+- `DELETE /auth/api-keys/:id` - Revoke API key (requires Bearer token)
+- `GET /integrations/me` - Validate integration API key (requires `x-api-key`)
+
+### M2M
+- `POST /m2m/token` - Client credentials style token issuance
+- `POST /m2m/clients` - Create machine client (admin only)
+- `GET /m2m/clients` - List machine clients (admin only)
+
+### Admin
+- `GET /admin/users` - List users
+- `PATCH /admin/users/:id/status` - Enable/disable user
+- `PATCH /admin/users/:id/lock` - Lock user temporarily
+- `GET /admin/users/:id/sessions` - List user sessions
+- `PUT /admin/tenants/:tenantId/policy` - Upsert tenant auth policy
+- `GET /admin/tenants/:tenantId/policy` - Read tenant auth policy
 
 ### Health
 - `GET /health` - Health check
@@ -119,6 +139,12 @@ See `.env.example` for all available configuration options.
 - Account lockout after failed attempts
 - Password complexity enforcement
 - i18n for user-facing error messages
+
+## Multi-tenant Operations
+
+For admin bootstrap, tenant creation, and social-login implementation details, see:
+
+- `docs/MULTI_TENANT_ADMIN_SOCIAL.md`
 
 ## Testing
 

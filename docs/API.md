@@ -11,6 +11,21 @@ All protected endpoints require a Bearer token in the Authorization header:
 Authorization: Bearer <access_token>
 ```
 
+## Multi-tenant Header
+
+Tenant-scoped flows should include:
+
+```
+x-tenant-id: <tenant-id>
+```
+
+Tenant checks are enforced for:
+
+- Email/password login
+- Social login
+- M2M token issuance
+- API key integration auth
+
 ## Response Format
 
 ### Success Response
@@ -134,12 +149,51 @@ curl -X POST http://localhost:3000/auth/register \
 **Example:**
 ```bash
 curl -X POST http://localhost:3000/auth/login \
+  -H "x-tenant-id: tenant-acme" \
   -H "Content-Type: application/json" \
   -d '{
     "email": "user@example.com",
     "password": "SecurePass123!"
   }'
 ```
+
+---
+
+### 3. Social Login
+
+**Endpoint:** `POST /social/login`
+
+**Description:** Login/register using a social provider token
+
+**Request Body:**
+```json
+{
+  "provider": "GOOGLE",
+  "idToken": "<provider-id-token>",
+  "mfaCode": "123456"
+}
+```
+
+**Response (200 OK):**
+```json
+{
+  "data": {
+    "accessToken": "eyJhbGc...",
+    "refreshToken": "eyJhbGc...",
+    "user": {
+      "id": "clk2x8m1j0000...",
+      "email": "user@example.com",
+      "firstName": "Jane",
+      "lastName": "Doe"
+    }
+  }
+}
+```
+
+**Error Responses:**
+- `400 Bad Request` - Validation error
+- `401 Unauthorized` - Invalid credentials / MFA required
+- `403 Forbidden` - Tenant policy disables social login or cross-tenant access
 
 ---
 

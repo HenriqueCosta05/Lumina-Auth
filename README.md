@@ -44,7 +44,9 @@ curl -X POST http://localhost:3000/auth/login \
   }'
 ```
 
-For complete API documentation, see [API.md](./API.md)
+For complete API documentation, see [API.md](./docs/API.md)
+
+For multi-tenant, admin bootstrap, and social login implementation steps, see [MULTI_TENANT_ADMIN_SOCIAL.md](./docs/MULTI_TENANT_ADMIN_SOCIAL.md)
 
 ## Core Features
 
