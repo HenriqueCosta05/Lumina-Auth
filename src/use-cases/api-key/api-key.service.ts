@@ -1,6 +1,11 @@
 import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError } from '../../infrastructure/utils/errors';
 import { t } from '../../infrastructure/internationalization/i18n';
-import { generateApiKeyCredentials, hashApiKeySecret, parseApiKey } from '../../infrastructure/utils/api-key';
+import {
+  generateApiKeyCredentials,
+  hashApiKeySecret,
+  parseApiKey,
+  verifyApiKeySecret,
+} from '../../infrastructure/utils/api-key';
 import type { IApiKeyRepository, ApiKeyRecord } from '../../interfaces/repositories/api-key.repository.interface';
 import type {
   ApiKeyAuthContextDto,
@@ -83,9 +88,7 @@ export class ApiKeyService implements IApiKeyService {
       throw new UnauthorizedError(t('auth.apiKeys.invalidKey', 'Invalid API key'));
     }
 
-    const expectedHash = hashApiKeySecret(parsedKey.secret);
-
-    if (apiKey.keyHash !== expectedHash) {
+    if (!verifyApiKeySecret(parsedKey.secret, apiKey.keyHash)) {
       throw new UnauthorizedError(t('auth.apiKeys.invalidKey', 'Invalid API key'));
     }
 

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 export interface ApiKeyCredentials {
   prefix: string;
@@ -31,6 +31,35 @@ export function parseApiKey(rawKey: string): ApiKeyCredentials | null {
   };
 }
 
+function resolveApiKeyPepper(): string {
+  // Allow fallback to JWT secret so existing deployments/tests keep working.
+  const pepper = process.env.API_KEY_PEPPER || process.env.JWT_SECRET;
+
+  if (!pepper) {
+    throw new Error('API_KEY_PEPPER (or JWT_SECRET fallback) must be configured');
+  }
+
+  return pepper;
+}
+
 export function hashApiKeySecret(secret: string): string {
-  return createHash('sha256').update(secret).digest('hex');
+  const pepper = resolveApiKeyPepper();
+  return createHmac('sha512', pepper).update(secret, 'utf8').digest('hex');
+}
+
+export function verifyApiKeySecret(secret: string, storedHash: string): boolean {
+  const computedHash = hashApiKeySecret(secret);
+
+  try {
+    const computedBuffer = Buffer.from(computedHash, 'hex');
+    const storedBuffer = Buffer.from(storedHash, 'hex');
+
+    if (computedBuffer.length !== storedBuffer.length) {
+      return false;
+    }
+
+    return timingSafeEqual(computedBuffer, storedBuffer);
+  } catch {
+    return false;
+  }
 }
