@@ -5,11 +5,15 @@ declare global {
     interface Request {
       userId?: string;
       email?: string;
+      role?: 'USER' | 'ADMIN';
+      tenantId?: string;
       token?: string;
       apiKeyId?: string;
       apiKeyUserId?: string;
       apiKeyName?: string;
       apiKeyPrefix?: string;
+      machineClientId?: string;
+      machineScopes?: string[];
     }
   }
 }

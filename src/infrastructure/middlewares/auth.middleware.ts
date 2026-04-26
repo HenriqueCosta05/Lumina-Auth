@@ -13,8 +13,13 @@ export const authenticateToken = (req: Request, _res: Response, next: NextFuncti
 
   try {
     const decoded = verifyAccessToken(token);
+    if (decoded.tokenType !== 'user') {
+      throw new UnauthorizedError(t('auth.errors.unauthorized', 'Unauthorized access'));
+    }
     req.userId = decoded.userId;
     req.email = decoded.email;
+    req.role = decoded.role;
+    req.tenantId = decoded.tenantId;
     req.token = token;
     next();
   } catch (error) {

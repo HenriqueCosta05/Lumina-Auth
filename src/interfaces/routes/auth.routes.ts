@@ -88,6 +88,29 @@ export function createAuthRoutes(authService: IAuthService): Router {
   router.post('/login', asyncHandler((req, res) => controller.login(req, res)));
 
   /**
+   * @summary Login or register with social provider token
+   * @tags Auth
+   * @requestBody
+   *   required: true
+   *   content:
+   *     application/json:
+   *       schema:
+   *         type: object
+   *         required: [provider, idToken]
+   *         properties:
+   *           provider:
+   *             type: string
+   *             enum: [GOOGLE, GITHUB, META]
+   *           idToken:
+   *             type: string
+   *           mfaCode:
+   *             type: string
+   * @response 200
+   *   description: Social login successful
+   */
+  router.post('/social/login', asyncHandler((req, res) => controller.socialLogin(req, res)));
+
+  /**
    * @summary Refresh access token
    * @tags Auth
    * @requestBody
@@ -166,6 +189,62 @@ export function createAuthRoutes(authService: IAuthService): Router {
    * @response 401 Unauthorized
    */
   router.get('/me', authenticateToken, asyncHandler((req, res) => controller.getProfile(req, res)));
+
+  /**
+   * @summary Setup MFA
+   * @tags Auth
+   * @security Bearer
+   * @response 200 MFA secret and otpauth URI
+   */
+  router.post('/mfa/setup', authenticateToken, asyncHandler((req, res) => controller.setupMfa(req, res)));
+
+  /**
+   * @summary Enable MFA
+   * @tags Auth
+   * @security Bearer
+   * @response 200 MFA enabled
+   */
+  router.post('/mfa/enable', authenticateToken, asyncHandler((req, res) => controller.enableMfa(req, res)));
+
+  /**
+   * @summary Disable MFA
+   * @tags Auth
+   * @security Bearer
+   * @response 200 MFA disabled
+   */
+  router.post('/mfa/disable', authenticateToken, asyncHandler((req, res) => controller.disableMfa(req, res)));
+
+  /**
+   * @summary List active and revoked sessions
+   * @tags Auth
+   * @security Bearer
+   * @response 200 Sessions list
+   */
+  router.get('/sessions', authenticateToken, asyncHandler((req, res) => controller.listSessions(req, res)));
+
+  /**
+   * @summary Revoke one session by id
+   * @tags Auth
+   * @security Bearer
+   * @response 200 Session revoked
+   */
+  router.delete('/sessions/:id', authenticateToken, asyncHandler((req, res) => controller.revokeSession(req, res)));
+
+  /**
+   * @summary Export GDPR user data
+   * @tags Auth
+   * @security Bearer
+   * @response 200 User data export
+   */
+  router.get('/gdpr/export', authenticateToken, asyncHandler((req, res) => controller.exportGdprData(req, res)));
+
+  /**
+   * @summary Delete account and related personal data
+   * @tags Auth
+   * @security Bearer
+   * @response 200 Account deleted
+   */
+  router.delete('/gdpr/account', authenticateToken, asyncHandler((req, res) => controller.deleteGdprData(req, res)));
 
   return router;
 }

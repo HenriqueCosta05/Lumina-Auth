@@ -1,5 +1,10 @@
 import type { PrismaClient } from '../../../generated/prisma/client';
-import type { IAuthRepository } from '../../../interfaces/repositories/auth.repository.interface';
+import type {
+  GdprExportRecord,
+  IAuthRepository,
+  SessionRecord,
+  TenantPolicyRecord,
+} from '../../../interfaces/repositories/auth.repository.interface';
 import type { User } from '../../../generated/prisma/client';
 import { randomUUID } from 'node:crypto';
 
@@ -18,6 +23,25 @@ export class AuthRepository implements IAuthRepository {
     });
   }
 
+  async findUserByProviderAccount(
+    provider: 'GOOGLE' | 'GITHUB' | 'META',
+    providerUserId: string,
+  ): Promise<User | null> {
+    const socialAccount = await this.prisma.socialAccount.findUnique({
+      where: {
+        provider_providerUserId: {
+          provider,
+          providerUserId,
+        },
+      },
+      include: {
+        user: true,
+      },
+    });
+
+    return socialAccount?.user ?? null;
+  }
+
   async createUser(
     email: string,
     passwordHash: string,
@@ -30,6 +54,31 @@ export class AuthRepository implements IAuthRepository {
         passwordHash,
         firstName: firstName || null,
         lastName: lastName || null,
+      },
+    });
+  }
+
+  async upsertSocialAccount(
+    userId: string,
+    provider: 'GOOGLE' | 'GITHUB' | 'META',
+    providerUserId: string,
+    email?: string,
+  ): Promise<void> {
+    await this.prisma.socialAccount.upsert({
+      where: {
+        provider_providerUserId: {
+          provider,
+          providerUserId,
+        },
+      },
+      create: {
+        userId,
+        provider,
+        providerUserId,
+        email: email ?? null,
+      },
+      update: {
+        email: email ?? null,
       },
     });
   }
@@ -80,7 +129,7 @@ export class AuthRepository implements IAuthRepository {
     }
   }
 
-  async saveRefreshToken(userId: string, token: string, expiresAt: Date): Promise<string> {
+  async saveRefreshToken(userId: string, token: string, expiresAt: Date, sessionId?: string): Promise<string> {
     const tokenValue = token.trim().length > 0 ? token : randomUUID();
 
     const refreshToken = await this.prisma.refreshToken.create({
@@ -88,6 +137,7 @@ export class AuthRepository implements IAuthRepository {
         userId,
         token: tokenValue,
         expiresAt,
+        sessionId: sessionId ?? null,
       },
     });
     return refreshToken.id;
@@ -114,6 +164,158 @@ export class AuthRepository implements IAuthRepository {
     await this.prisma.user.update({
       where: { id: userId },
       data: { lastLoginAt: new Date() },
+    });
+  }
+
+  async createSession(
+    userId: string,
+    metadata: { deviceName?: string; userAgent?: string; ipHash?: string },
+  ): Promise<string> {
+    const session = await this.prisma.session.create({
+      data: {
+        userId,
+        deviceName: metadata.deviceName ?? null,
+        userAgent: metadata.userAgent ?? null,
+        ipHash: metadata.ipHash ?? null,
+        lastSeenAt: new Date(),
+      },
+    });
+
+    return session.id;
+  }
+
+  async listSessionsByUserId(userId: string): Promise<SessionRecord[]> {
+    const sessions = await this.prisma.session.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return sessions;
+  }
+
+  async revokeSession(userId: string, sessionId: string): Promise<void> {
+    const session = await this.prisma.session.findFirst({
+      where: {
+        id: sessionId,
+        userId,
+      },
+    });
+
+    if (!session) {
+      return;
+    }
+
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.session.update({
+        where: { id: sessionId },
+        data: { revokedAt: now },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: {
+          sessionId,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      }),
+    ]);
+  }
+
+  async setMfaSecret(userId: string, secret: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        mfaSecret: secret,
+      },
+    });
+  }
+
+  async setMfaEnabled(userId: string, enabled: boolean): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        mfaEnabled: enabled,
+      },
+    });
+  }
+
+  async getTenantPolicyByTenantId(tenantId: string): Promise<TenantPolicyRecord | null> {
+    const policy = await this.prisma.tenantPolicy.findUnique({
+      where: { tenantId },
+      select: {
+        allowEmailPassword: true,
+        allowSocialLogin: true,
+        requireMfa: true,
+        allowM2m: true,
+        allowApiKeys: true,
+      },
+    });
+
+    return policy;
+  }
+
+  async createDefaultTenantIfMissing(tenantId: string): Promise<void> {
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+    });
+
+    if (tenant) {
+      return;
+    }
+
+    await this.prisma.tenant.create({
+      data: {
+        id: tenantId,
+        name: `Tenant ${tenantId.slice(0, 6)}`,
+        slug: tenantId,
+      },
+    });
+  }
+
+  async exportUserData(userId: string): Promise<GdprExportRecord | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        sessions: true,
+        socialAccounts: true,
+        apiKeys: {
+          select: {
+            id: true,
+            name: true,
+            createdAt: true,
+            revokedAt: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return {
+      user,
+      sessions: user.sessions,
+      socialAccounts: user.socialAccounts,
+      apiKeys: user.apiKeys,
+    };
+  }
+
+  async requestGdprAction(userId: string, type: 'EXPORT' | 'DELETE'): Promise<void> {
+    await this.prisma.gdprRequest.create({
+      data: {
+        userId,
+        type,
+        status: 'COMPLETED',
+        completedAt: new Date(),
+      },
+    });
+  }
+
+  async deleteUserData(userId: string): Promise<void> {
+    await this.prisma.user.delete({
+      where: { id: userId },
     });
   }
 }

@@ -26,6 +26,34 @@
       "forbidden": "You do not have permission to modify this API key",
       "alreadyRevoked": "API key is already revoked"
     },
+    "mfa": {
+      "required": "MFA code is required or invalid",
+      "notConfigured": "MFA is not configured",
+      "invalidCode": "Invalid MFA code",
+      "enabled": "MFA enabled successfully",
+      "disabled": "MFA disabled successfully"
+    },
+    "sessions": {
+      "revoked": "Session revoked successfully"
+    },
+    "gdpr": {
+      "deleted": "Account deleted successfully"
+    },
+    "tenant": {
+      "emailPasswordDisabled": "Email/password authentication is disabled for this tenant",
+      "socialDisabled": "Social authentication is disabled for this tenant",
+      "crossTenantDenied": "This identity does not belong to the current tenant",
+      "policy": "Tenant policy"
+    },
+    "admin": {
+      "forbidden": "Administrator access required",
+      "userStatusUpdated": "User status updated successfully",
+      "userLocked": "User locked successfully"
+    },
+    "m2m": {
+      "invalidClient": "Invalid machine client credentials",
+      "disabled": "M2M authentication is disabled for this tenant"
+    },
     "errors": {
       "validationError": "Validation error",
       "unauthorized": "Unauthorized access",
