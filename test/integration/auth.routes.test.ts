@@ -8,9 +8,17 @@ import { generateAccessToken } from '../../src/infrastructure/utils/jwt';
 const createMockAuthService = (): IAuthService => ({
   register: jest.fn(),
   login: jest.fn(),
+  socialLogin: jest.fn(),
   refreshToken: jest.fn(),
   logout: jest.fn(),
   getUserProfile: jest.fn(),
+  setupMfa: jest.fn(),
+  enableMfa: jest.fn(),
+  disableMfa: jest.fn(),
+  listSessions: jest.fn(),
+  revokeSession: jest.fn(),
+  exportGdprData: jest.fn(),
+  deleteGdprData: jest.fn(),
 } as IAuthService);
 
 describe('Auth Routes Integration Tests', () => {
@@ -166,7 +174,7 @@ describe('Auth Routes Integration Tests', () => {
     let accessToken: string;
 
     beforeAll(async () => {
-      accessToken = generateAccessToken('user-123', 'test@example.com');
+      accessToken = generateAccessToken('user-123', 'test@example.com', 'USER');
     });
 
     it('should return user profile with valid token', async () => {
@@ -176,6 +184,9 @@ describe('Auth Routes Integration Tests', () => {
         firstName: 'Test',
         lastName: 'User',
         isActive: true,
+        role: 'USER',
+        tenantId: null,
+        mfaEnabled: false,
       });
 
       const response = await request(app)

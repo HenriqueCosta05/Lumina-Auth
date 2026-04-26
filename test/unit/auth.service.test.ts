@@ -8,7 +8,9 @@ import { hashSync } from 'bcryptjs';
 const createMockRepository = (): IAuthRepository => ({
   findUserByEmail: jest.fn(),
   findUserById: jest.fn(),
+  findUserByProviderAccount: jest.fn(),
   createUser: jest.fn(),
+  upsertSocialAccount: jest.fn(),
   updateFailedAttempts: jest.fn(),
   lockAccount: jest.fn(),
   unlockAccount: jest.fn(),
@@ -16,6 +18,16 @@ const createMockRepository = (): IAuthRepository => ({
   findRefreshToken: jest.fn(),
   revokeRefreshToken: jest.fn(),
   updateLastLogin: jest.fn(),
+  createSession: jest.fn(),
+  listSessionsByUserId: jest.fn(),
+  revokeSession: jest.fn(),
+  setMfaSecret: jest.fn(),
+  setMfaEnabled: jest.fn(),
+  getTenantPolicyByTenantId: jest.fn(),
+  createDefaultTenantIfMissing: jest.fn(),
+  exportUserData: jest.fn(),
+  requestGdprAction: jest.fn(),
+  deleteUserData: jest.fn(),
 } as IAuthRepository);
 
 describe('AuthService', () => {
@@ -25,6 +37,7 @@ describe('AuthService', () => {
   beforeEach(() => {
     mockRepository = createMockRepository();
     authService = new AuthService(mockRepository);
+    jest.mocked(mockRepository.createSession).mockResolvedValue('session-123');
     jest.clearAllMocks();
   });
 
@@ -37,6 +50,11 @@ describe('AuthService', () => {
         firstName: 'John',
         lastName: 'Doe',
         isActive: true,
+        role: 'USER' as const,
+        tenantId: null,
+        mfaEnabled: false,
+        mfaSecret: null,
+        deletedAt: null,
         lastLoginAt: null,
         failedAttempts: 0,
         lockedUntil: null,
@@ -71,6 +89,11 @@ describe('AuthService', () => {
         firstName: null,
         lastName: null,
         isActive: true,
+        role: 'USER' as const,
+        tenantId: null,
+        mfaEnabled: false,
+        mfaSecret: null,
+        deletedAt: null,
         lastLoginAt: null,
         failedAttempts: 0,
         lockedUntil: null,
@@ -98,6 +121,11 @@ describe('AuthService', () => {
         firstName: 'John',
         lastName: null,
         isActive: true,
+        role: 'USER' as const,
+        tenantId: null,
+        mfaEnabled: false,
+        mfaSecret: null,
+        deletedAt: null,
         lastLoginAt: null,
         failedAttempts: 0,
         lockedUntil: null,
@@ -155,6 +183,11 @@ describe('AuthService', () => {
         firstName: 'John',
         lastName: 'Doe',
         isActive: true,
+        role: 'USER' as const,
+        tenantId: null,
+        mfaEnabled: false,
+        mfaSecret: null,
+        deletedAt: null,
         lastLoginAt: new Date(),
         failedAttempts: 0,
         lockedUntil: null,

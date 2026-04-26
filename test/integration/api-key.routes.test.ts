@@ -8,9 +8,17 @@ import { generateAccessToken } from '../../src/infrastructure/utils/jwt';
 const createMockAuthService = (): IAuthService => ({
   register: jest.fn(),
   login: jest.fn(),
+  socialLogin: jest.fn(),
   refreshToken: jest.fn(),
   logout: jest.fn(),
   getUserProfile: jest.fn(),
+  setupMfa: jest.fn(),
+  enableMfa: jest.fn(),
+  disableMfa: jest.fn(),
+  listSessions: jest.fn(),
+  revokeSession: jest.fn(),
+  exportGdprData: jest.fn(),
+  deleteGdprData: jest.fn(),
 } as IAuthService);
 
 const createMockApiKeyService = (): IApiKeyService => ({
@@ -30,7 +38,7 @@ describe('Api Key Routes Integration Tests', () => {
     authService = createMockAuthService();
     apiKeyService = createMockApiKeyService();
     app = createApp(authService, apiKeyService);
-    accessToken = generateAccessToken('user-123', 'test@example.com');
+    accessToken = generateAccessToken('user-123', 'test@example.com', 'USER');
     jest.clearAllMocks();
   });
 
