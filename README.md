@@ -6,6 +6,17 @@ The `Lumina Auth System` is a centralized, secure, and highly configurable ident
 
 By utilizing a stateless, JWT-based architecture and strict security constraints within a Node.js runtime, this system ensures scalable identity verification while abstracting compliance and cryptographic complexities away from individual product teams.
 
+## Stack
+
+[![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Express](https://img.shields.io/badge/Express-5.x-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-7.x-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Jest](https://img.shields.io/badge/Jest-30.x-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
+
+Reference guides live in [docs/API.md](./docs/API.md), [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md), and [docs/MULTI_TENANT_ADMIN_SOCIAL.md](./docs/MULTI_TENANT_ADMIN_SOCIAL.md).
+
 ## Quick Start
 
 ### 1. Install & Setup
@@ -44,9 +55,29 @@ curl -X POST http://localhost:3000/auth/login \
   }'
 ```
 
-For complete API documentation, see [API.md](./docs/API.md)
+For complete API documentation, see [docs/API.md](./docs/API.md).
 
-For multi-tenant, admin bootstrap, and social login implementation steps, see [MULTI_TENANT_ADMIN_SOCIAL.md](./docs/MULTI_TENANT_ADMIN_SOCIAL.md)
+For multi-tenant, production bootstrap, admin setup, and social login implementation steps, see [docs/MULTI_TENANT_ADMIN_SOCIAL.md](./docs/MULTI_TENANT_ADMIN_SOCIAL.md).
+
+## Multi-Tenancy
+
+This service supports multi-tenant operation. To target requests to a specific tenant include the `X-Tenant-Id` HTTP header (or the alternate `X-Tenant`) with the tenant identifier. If the tenant does not exist yet, the system will create a default tenant record automatically when the first request referencing that tenant is received.
+
+Example: register under a tenant
+```bash
+curl -X POST http://localhost:3000/auth/register \
+   -H "Content-Type: application/json" \
+   -H "X-Tenant-Id: your-tenant-id" \
+   -d '{
+      "email": "user@example.com",
+      "password": "SecurePass123!",
+      "firstName": "John"
+   }'
+```
+
+Tenant-specific policies may restrict allowed authentication vectors (email/password, social, M2M, API keys). If a tenant policy disables a flow, requests targeting that tenant will receive a forbidden response.
+
+In production, the first tenant and admin account should be bootstrapped manually in the database before exposing public registration. See [docs/MULTI_TENANT_ADMIN_SOCIAL.md](./docs/MULTI_TENANT_ADMIN_SOCIAL.md) for the recommended script-based setup.
 
 ## Core Features
 

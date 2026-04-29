@@ -28,9 +28,54 @@ Tenant context is resolved from header `x-tenant-id` and enforced in authenticat
 
 ## 2) Create your first admin user
 
-There is no public bootstrap endpoint by design. Use one of the following safe bootstrap options in non-production/initial setup.
+There is no public bootstrap endpoint by design. In production, bootstrap the first tenant and admin user directly in the database before exposing `POST /auth/register`.
 
-### Option A: SQL bootstrap (recommended for first setup)
+### Option A: Production bootstrap script (recommended)
+
+Set `BOOTSTRAP_TENANTS_JSON` in your production environment and run:
+
+```bash
+npm run db:bootstrap
+```
+
+This script is idempotent and will:
+
+- Create or update each tenant record
+- Create or update each tenant policy
+- Create or update each tenant admin user
+
+Recommended format:
+
+```json
+[
+  {
+    "tenantId": "tenant-acme",
+    "tenantName": "Acme",
+    "adminEmail": "admin@acme.com",
+    "adminPassword": "ChangeMe123!"
+  },
+  {
+    "tenantId": "tenant-zen",
+    "tenantName": "Zen",
+    "adminEmail": "admin@zen.com",
+    "adminPassword": "ChangeMe123!"
+  }
+]
+```
+
+Fallback variables for bootstrapping one tenant are also supported:
+
+- `BOOTSTRAP_TENANT_ID`
+- `BOOTSTRAP_TENANT_NAME`
+- `BOOTSTRAP_ADMIN_EMAIL`
+- `BOOTSTRAP_ADMIN_PASSWORD`
+
+Optional variables:
+
+- `BOOTSTRAP_ADMIN_FIRST_NAME`
+- `BOOTSTRAP_ADMIN_LAST_NAME`
+
+### Option B: SQL bootstrap
 
 1. Register a normal user via `POST /auth/register`.
 2. Promote this user to admin role:

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "f3d2b9d9-0bb8-4c0c-8adf-4d2d8f58d2d7",
     "name": "Lumina Auth System",
-    "description": "Updated collection for Lumina Auth API including auth, API keys, social login, MFA, sessions, GDPR, admin, and M2M endpoints.",
+    "description": "Updated collection for Lumina Auth API including tenant-aware auth, API keys, social login, MFA, sessions, GDPR, admin, and M2M endpoints.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -43,6 +43,10 @@
               {
                 "key": "x-device-name",
                 "value": "Postman Desktop"
+              },
+              {
+                "key": "x-tenant-id",
+                "value": "{{tenantId}}"
               }
             ],
             "body": {
@@ -1090,7 +1094,7 @@
     },
     {
       "key": "tenantId",
-      "value": "tenant-default"
+      "value": "tenant-acme"
     },
     {
       "key": "userEmail",
