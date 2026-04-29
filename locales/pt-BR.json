@@ -1,0 +1,66 @@
+{
+  "auth": {
+    "register": {
+      "success": "Usuário registrado com sucesso",
+      "emailAlreadyExists": "Este e-mail já está cadastrado",
+      "weakPassword": "A senha deve ter pelo menos 8 caracteres, com letras maiúsculas, minúsculas, números e caracteres especiais",
+      "invalidEmail": "Formato de e-mail inválido"
+    },
+    "login": {
+      "success": "Login realizado com sucesso",
+      "invalidCredentials": "E-mail ou senha inválidos",
+      "accountLocked": "A conta está temporariamente bloqueada devido a várias tentativas de login falhas",
+      "accountNotFound": "Usuário não encontrado"
+    },
+    "token": {
+      "refreshSuccess": "Token renovado com sucesso",
+      "invalidToken": "Token inválido ou expirado",
+      "tokenRevoked": "O token foi revogado"
+    },
+    "logout": {
+      "success": "Logout realizado com sucesso"
+    },
+    "apiKeys": {
+      "invalidKey": "Chave de API inválida",
+      "missingKey": "A chave de API é obrigatória",
+      "forbidden": "Você não tem permissão para modificar esta chave de API",
+      "alreadyRevoked": "A chave de API já foi revogada",
+      "disabled": "A autenticação por chave de API está desabilitada para este tenant"
+    },
+    "mfa": {
+      "required": "O código MFA é obrigatório ou inválido",
+      "notConfigured": "O MFA não está configurado",
+      "invalidCode": "Código MFA inválido",
+      "enabled": "MFA habilitado com sucesso",
+      "disabled": "MFA desabilitado com sucesso"
+    },
+    "sessions": {
+      "revoked": "Sessão revogada com sucesso"
+    },
+    "gdpr": {
+      "deleted": "Conta excluída com sucesso"
+    },
+    "tenant": {
+      "emailPasswordDisabled": "A autenticação por e-mail e senha está desabilitada para este tenant",
+      "socialDisabled": "A autenticação social está desabilitada para este tenant",
+      "crossTenantDenied": "Esta identidade não pertence ao tenant atual",
+      "notBootstrapped": "O tenant não foi preparado para autenticação",
+      "registrationRequiresTenant": "O contexto de tenant é obrigatório para registro em produção",
+      "policy": "Política do tenant"
+    },
+    "admin": {
+      "forbidden": "Acesso de administrador obrigatório",
+      "userStatusUpdated": "Status do usuário atualizado com sucesso",
+      "userLocked": "Usuário bloqueado com sucesso"
+    },
+    "m2m": {
+      "invalidClient": "Credenciais de cliente de máquina inválidas",
+      "disabled": "A autenticação M2M está desabilitada para este tenant"
+    },
+    "errors": {
+      "validationError": "Erro de validação",
+      "unauthorized": "Acesso não autorizado",
+      "internalServerError": "Erro interno do servidor. Tente novamente mais tarde"
+    }
+  }
+}

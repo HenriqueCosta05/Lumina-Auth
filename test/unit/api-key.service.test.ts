@@ -51,7 +51,7 @@ describe('ApiKeyService', () => {
         'user-123',
         'GitHub App Key',
         prefix,
-        hashApiKeySecret(secret),
+        hashApiKeySecret(secret, prefix),
       );
     });
   });

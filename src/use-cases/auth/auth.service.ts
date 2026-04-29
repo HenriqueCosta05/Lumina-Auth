@@ -67,13 +67,28 @@ function toSessionDto(session: {
 export class AuthService implements IAuthService {
   constructor(private readonly authRepository: IAuthRepository) {}
 
+  private async ensureBootstrappedTenant(tenantId?: string): Promise<void> {
+    if (!tenantId) {
+      return;
+    }
+
+    const policy = await this.authRepository.getTenantPolicyByTenantId(tenantId);
+
+    if (!policy) {
+      throw new ForbiddenError(t('auth.tenant.notBootstrapped', 'Tenant is not bootstrapped for authentication'));
+    }
+  }
+
   private async ensurePolicyAllowsEmailPassword(tenantId?: string): Promise<void> {
     if (!tenantId) {
       return;
     }
 
-    await this.authRepository.createDefaultTenantIfMissing(tenantId);
     const policy = await this.authRepository.getTenantPolicyByTenantId(tenantId);
+
+    if (!policy) {
+      throw new ForbiddenError(t('auth.tenant.notBootstrapped', 'Tenant is not bootstrapped for authentication'));
+    }
 
     if (policy && !policy.allowEmailPassword) {
       throw new ForbiddenError(t('auth.tenant.emailPasswordDisabled', 'Email/password authentication is disabled for this tenant'));
@@ -85,8 +100,11 @@ export class AuthService implements IAuthService {
       return;
     }
 
-    await this.authRepository.createDefaultTenantIfMissing(tenantId);
     const policy = await this.authRepository.getTenantPolicyByTenantId(tenantId);
+
+    if (!policy) {
+      throw new ForbiddenError(t('auth.tenant.notBootstrapped', 'Tenant is not bootstrapped for authentication'));
+    }
 
     if (policy && !policy.allowSocialLogin) {
       throw new ForbiddenError(t('auth.tenant.socialDisabled', 'Social authentication is disabled for this tenant'));
@@ -137,15 +155,16 @@ export class AuthService implements IAuthService {
     sessionContext?: SessionContextDto,
     tenantId?: string,
   ): Promise<AuthResponseDto> {
+    if (process.env.NODE_ENV === 'production' && !tenantId) {
+      throw new ForbiddenError(t('auth.tenant.registrationRequiresTenant', 'Tenant context is required for registration in production'));
+    }
+
+    await this.ensureBootstrappedTenant(tenantId);
     await this.ensurePolicyAllowsEmailPassword(tenantId);
 
     const existingUser = await this.authRepository.findUserByEmail(registerDto.email);
     if (existingUser) {
       throw new ConflictError(t('auth.register.emailAlreadyExists', 'Email is already registered'));
-    }
-
-    if (tenantId) {
-      await this.authRepository.createDefaultTenantIfMissing(tenantId);
     }
 
     const passwordHash = await hashPassword(registerDto.password);
@@ -231,10 +250,6 @@ export class AuthService implements IAuthService {
       user = await this.authRepository.findUserByEmail(identity.email);
 
       if (!user) {
-        if (tenantId) {
-          await this.authRepository.createDefaultTenantIfMissing(tenantId);
-        }
-
         const randomPassword = await hashPassword(`social:${identity.provider}:${identity.providerUserId}`);
         user = await this.authRepository.createUser(
           identity.email,

@@ -66,7 +66,6 @@ export interface IAuthRepository {
   setMfaSecret(userId: string, secret: string): Promise<void>;
   setMfaEnabled(userId: string, enabled: boolean): Promise<void>;
   getTenantPolicyByTenantId(tenantId: string): Promise<TenantPolicyRecord | null>;
-  createDefaultTenantIfMissing(tenantId: string): Promise<void>;
   exportUserData(userId: string): Promise<GdprExportRecord | null>;
   requestGdprAction(userId: string, type: 'EXPORT' | 'DELETE'): Promise<void>;
   deleteUserData(userId: string): Promise<void>;

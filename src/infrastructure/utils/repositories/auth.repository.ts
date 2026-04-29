@@ -257,24 +257,6 @@ export class AuthRepository implements IAuthRepository {
     return policy;
   }
 
-  async createDefaultTenantIfMissing(tenantId: string): Promise<void> {
-    const tenant = await this.prisma.tenant.findUnique({
-      where: { id: tenantId },
-    });
-
-    if (tenant) {
-      return;
-    }
-
-    await this.prisma.tenant.create({
-      data: {
-        id: tenantId,
-        name: `Tenant ${tenantId.slice(0, 6)}`,
-        slug: tenantId,
-      },
-    });
-  }
-
   async exportUserData(userId: string): Promise<GdprExportRecord | null> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

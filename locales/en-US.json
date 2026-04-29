@@ -44,6 +44,8 @@
       "emailPasswordDisabled": "Email/password authentication is disabled for this tenant",
       "socialDisabled": "Social authentication is disabled for this tenant",
       "crossTenantDenied": "This identity does not belong to the current tenant",
+      "notBootstrapped": "Tenant is not bootstrapped for authentication",
+      "registrationRequiresTenant": "Tenant context is required for registration in production",
       "policy": "Tenant policy"
     },
     "admin": {

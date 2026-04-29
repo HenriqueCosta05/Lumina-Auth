@@ -7,6 +7,7 @@ export function initializeI18n() {
     .use(FsBackend)
     .init({
       fallbackLng: process.env.I18N_DEFAULT_LANGUAGE || 'en-US',
+      supportedLngs: ['en-US', 'pt-BR'],
       ns: ['auth'],
       defaultNS: 'auth',
       backend: {

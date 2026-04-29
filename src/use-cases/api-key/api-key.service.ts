@@ -38,7 +38,7 @@ export class ApiKeyService implements IApiKeyService {
 
   async createApiKey(userId: string, payload: CreateApiKeyBodyDto): Promise<CreatedApiKeyDto> {
     const credentials = generateApiKeyCredentials();
-    const keyHash = hashApiKeySecret(credentials.secret);
+    const keyHash = hashApiKeySecret(credentials.secret, credentials.prefix);
 
     const apiKey = await this.apiKeyRepository.createApiKey(userId, payload.name, credentials.prefix, keyHash);
 

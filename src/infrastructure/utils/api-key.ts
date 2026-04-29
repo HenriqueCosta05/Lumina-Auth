@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 export interface ApiKeyCredentials {
   prefix: string;
@@ -42,17 +42,25 @@ function resolveApiKeyPepper(): string {
   return pepper;
 }
 
-export function hashApiKeySecret(secret: string): string {
+export function hashApiKeySecret(secret: string, salt = randomBytes(16).toString('hex')): string {
   const pepper = resolveApiKeyPepper();
-  return createHmac('sha512', pepper).update(secret, 'utf8').digest('hex');
+  const derivedKey = scryptSync(secret, `${pepper}:${salt}`, 64) as Buffer;
+
+  return `scrypt$16384$8$1$${salt}$${derivedKey.toString('hex')}`;
 }
 
 export function verifyApiKeySecret(secret: string, storedHash: string): boolean {
-  const computedHash = hashApiKeySecret(secret);
-
   try {
-    const computedBuffer = Buffer.from(computedHash, 'hex');
-    const storedBuffer = Buffer.from(storedHash, 'hex');
+    const [algorithm, costString, blockSizeString, parallelizationString, salt, hashHex] = storedHash.split('$');
+
+    if (algorithm !== 'scrypt' || !costString || !blockSizeString || !parallelizationString || !salt || !hashHex) {
+      return false;
+    }
+
+    const pepper = resolveApiKeyPepper();
+    const derivedKey = scryptSync(secret, `${pepper}:${salt}`, 64) as Buffer;
+    const storedBuffer = Buffer.from(hashHex, 'hex');
+    const computedBuffer = Buffer.from(derivedKey);
 
     if (computedBuffer.length !== storedBuffer.length) {
       return false;

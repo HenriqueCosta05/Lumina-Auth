@@ -24,7 +24,6 @@ const createMockRepository = (): IAuthRepository => ({
   setMfaSecret: jest.fn(),
   setMfaEnabled: jest.fn(),
   getTenantPolicyByTenantId: jest.fn(),
-  createDefaultTenantIfMissing: jest.fn(),
   exportUserData: jest.fn(),
   requestGdprAction: jest.fn(),
   deleteUserData: jest.fn(),
@@ -111,7 +110,7 @@ describe('AuthService', () => {
       ).rejects.toThrow(ConflictError);
     });
 
-    it('should create tenant and bind user during tenant-scoped registration', async () => {
+    it('should bind user during tenant-scoped registration when the tenant is bootstrapped', async () => {
       const mockUser = {
         id: 'user-456',
         email: 'tenant-user@example.com',
@@ -152,7 +151,6 @@ describe('AuthService', () => {
         'tenant-1',
       );
 
-      expect(mockRepository.createDefaultTenantIfMissing).toHaveBeenCalledWith('tenant-1');
       expect(mockRepository.createUser).toHaveBeenCalledWith(
         'tenant-user@example.com',
         expect.any(String),
@@ -160,6 +158,21 @@ describe('AuthService', () => {
         undefined,
         'tenant-1',
       );
+    });
+
+    it('should reject tenant-scoped registration when the tenant is not bootstrapped', async () => {
+      jest.mocked(mockRepository.getTenantPolicyByTenantId).mockResolvedValue(null);
+
+      await expect(
+        authService.register(
+          {
+            email: 'tenant-user@example.com',
+            password: 'SecurePass123!',
+          },
+          undefined,
+          'tenant-missing',
+        ),
+      ).rejects.toThrow(ForbiddenError);
     });
   });
 
