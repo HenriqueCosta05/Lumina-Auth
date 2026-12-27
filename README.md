@@ -1,4 +1,15 @@
-# Lumina Auth System
+<h1 align="center">Lumina Auth</h1>
+<h3 align="center">Authentication service with JWT, refresh rotation, MFA, API keys and multi-tenant policies</h3>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
+  <img src="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white" alt="Zod" />
+  <img src="https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white" alt="Jest" />
+</p>
 
 ## Overview
 
@@ -6,16 +17,13 @@ The `Lumina Auth System` is a centralized, secure, and highly configurable ident
 
 By utilizing a stateless, JWT-based architecture and strict security constraints within a Node.js runtime, this system ensures scalable identity verification while abstracting compliance and cryptographic complexities away from individual product teams.
 
-## Stack
-
-[![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Express](https://img.shields.io/badge/Express-5.x-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![Prisma](https://img.shields.io/badge/Prisma-7.x-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Jest](https://img.shields.io/badge/Jest-30.x-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
-
 Reference guides live in [docs/API.md](./docs/API.md), [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md), and [docs/MULTI_TENANT_ADMIN_SOCIAL.md](./docs/MULTI_TENANT_ADMIN_SOCIAL.md).
+
+> **Not ready for production.** Social login is a placeholder: the identity token's signature is not verified, and a social login is linked to an existing account by e-mail automatically. Keep it disabled on any real deployment.
+
+## How it works
+
+![Sequence: login returns an access and refresh token pair, and each refresh revokes the old token](.github/assets/token-flow.svg)
 
 ## Quick Start
 
@@ -61,7 +69,7 @@ For multi-tenant, production bootstrap, admin setup, and social login implementa
 
 ## Multi-Tenancy
 
-This service supports multi-tenant operation. To target requests to a specific tenant include the `X-Tenant-Id` HTTP header (or the alternate `X-Tenant`) with the tenant identifier. If the tenant does not exist yet, the system will create a default tenant record automatically when the first request referencing that tenant is received.
+This service supports multi-tenant operation. To target requests to a specific tenant include the `X-Tenant-Id` HTTP header (or the alternate `X-Tenant`) with the tenant identifier. Tenants are not created by registration or login: a request for an unknown tenant returns `403`. Create it first with `npm run db:bootstrap`.
 
 Example: register under a tenant
 ```bash
@@ -91,12 +99,12 @@ In production, the first tenant and admin account should be bootstrapped manuall
 2. **Token Management**
    - JWT access tokens (15 minute expiry)
    - Refresh tokens with rotation (7 day expiry)
-   - Token revocation on logout
+   - Refresh token revocation on logout (access tokens stay valid until they expire)
 
 3. **Security Controls**
    - Helmet.js for HTTP security headers
    - CORS protection with configurable origins
-   - Rate limiting (100 req/15min general, 5 req/15min auth)
+   - IP-based rate limiting (100 requests/15 min in general, 5 requests/15 min on `/auth/*`)
    - Password complexity validation (8+ chars, upper, lower, number, special)
    - Brute-force protection with timed account locks
 
@@ -127,6 +135,8 @@ In production, the first tenant and admin account should be bootstrapped manuall
 
 ## Core Features (Vision)
 
+This section is the design goal, not the current behaviour. In particular, account linking does not yet require re-authentication, there is no Redis blocklist, and MFA is not enforced by tenant policy.
+
 1. Identity & Access Management
 
 * Multi-Vector Authentication: Supports standard credential-based login (Email/Password) and federated Social OAuth 2.0 / OIDC (Google, GitHub, Meta).
@@ -145,7 +155,7 @@ In production, the first tenant and admin account should be bootstrapped manuall
 
 * Password Policies: Enforces strict password complexity (min. 8 characters, uppercase, lowercase, number, special character). ✅
 
-* Rate Limiting: Enforces strict IP-based and Client-based rate limiting across all public-facing authentication endpoints. ✅
+* Rate Limiting: Enforces strict IP-based and Client-based rate limiting across all public-facing authentication endpoints. (IP-based only today.)
 
 3. Session & Token Management
 
