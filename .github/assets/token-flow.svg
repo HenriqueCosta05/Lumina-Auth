@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 528" width="880" height="528" role="img" aria-labelledby="token-flow-title token-flow-desc">
+<title id="token-flow-title">Login and refresh token rotation</title>
+<desc id="token-flow-desc">Login checks the password and lockout state, returns an access and refresh token pair, and each refresh revokes the old refresh token and issues a new pair.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93c5fd"/></marker></defs>
+<rect width="880" height="528" rx="12" fill="#0b1220"/>
+<text x="32" y="40" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="600" fill="#f1f5f9">Login and refresh token rotation</text>
+<line x1="134" y1="120" x2="134" y2="504" stroke="#3b5998" stroke-dasharray="4 4"/>
+<line x1="338" y1="120" x2="338" y2="504" stroke="#3b5998" stroke-dasharray="4 4"/>
+<line x1="542" y1="120" x2="542" y2="504" stroke="#3b5998" stroke-dasharray="4 4"/>
+<line x1="746" y1="120" x2="746" y2="504" stroke="#3b5998" stroke-dasharray="4 4"/>
+<rect x="46" y="64" width="176" height="56" rx="8" fill="#1e3a8a" stroke="#3b82f6"/>
+<text x="134" y="88" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#f1f5f9" data-box="46,64,176,56">Client</text>
+<text x="134" y="108" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="400" fill="#bfdbfe" data-box="46,64,176,56">app</text>
+<rect x="250" y="64" width="176" height="56" rx="8" fill="#1e3a8a" stroke="#3b82f6"/>
+<text x="338" y="88" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#f1f5f9" data-box="250,64,176,56">Express</text>
+<text x="338" y="108" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="400" fill="#bfdbfe" data-box="250,64,176,56">routes + limits</text>
+<rect x="454" y="64" width="176" height="56" rx="8" fill="#1e3a8a" stroke="#3b82f6"/>
+<text x="542" y="88" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#f1f5f9" data-box="454,64,176,56">Auth service</text>
+<text x="542" y="108" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="400" fill="#bfdbfe" data-box="454,64,176,56">use cases</text>
+<rect x="658" y="64" width="176" height="56" rx="8" fill="#1e3a8a" stroke="#3b82f6"/>
+<text x="746" y="88" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#f1f5f9" data-box="658,64,176,56">PostgreSQL</text>
+<text x="746" y="108" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="400" fill="#bfdbfe" data-box="658,64,176,56">via Prisma</text>
+<line x1="134" y1="156" x2="338" y2="156" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="167.6" y="132" width="136.8" height="18" rx="3" fill="#0b1220"/>
+<text x="236.0" y="146" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">POST /auth/login</text>
+<line x1="338" y1="200" x2="542" y2="200" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="379.4" y="176" width="121.2" height="18" rx="3" fill="#0b1220"/>
+<text x="440.0" y="190" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">validate (zod)</text>
+<line x1="542" y1="244" x2="746" y2="244" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="556.1" y="220" width="175.8" height="18" rx="3" fill="#0b1220"/>
+<text x="644.0" y="234" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">load user, check lock</text>
+<line x1="542" y1="288" x2="746" y2="288" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="563.9" y="264" width="160.2" height="18" rx="3" fill="#0b1220"/>
+<text x="644.0" y="278" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">store refresh token</text>
+<line x1="542" y1="332" x2="134" y2="332" stroke="#93c5fd" stroke-width="1.5" marker-end="url(#f)"/>
+<rect x="242.3" y="308" width="191.4" height="18" rx="3" fill="#0b1220"/>
+<text x="338.0" y="322" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">access + refresh tokens</text>
+<line x1="134" y1="376" x2="338" y2="376" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="159.8" y="352" width="152.4" height="18" rx="3" fill="#0b1220"/>
+<text x="236.0" y="366" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">POST /auth/refresh</text>
+<line x1="542" y1="420" x2="746" y2="420" stroke="#93c5fd" stroke-width="1.5" marker-end="url(#f)"/>
+<rect x="556.1" y="396" width="175.8" height="18" rx="3" fill="#0b1220"/>
+<text x="644.0" y="410" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">revoke old, store new</text>
+<line x1="542" y1="464" x2="134" y2="464" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="277.4" y="440" width="121.2" height="18" rx="3" fill="#0b1220"/>
+<text x="338.0" y="454" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">new token pair</text>
+</svg>
